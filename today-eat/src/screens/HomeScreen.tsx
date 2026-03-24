@@ -2,54 +2,80 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize } from '../constants/theme';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { TabParamList } from '../navigation/RootNavigator';
+import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { useAuth } from '../contexts/AuthContext';
 
-type Navigation = NativeStackNavigationProp<RootStackParamList>;
+type Navigation = BottomTabNavigationProp<TabParamList>;
 
 export default function HomeScreen() {
   const navigation = useNavigation<Navigation>();
+  const { user } = useAuth();
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text
-          style={styles.title}
-          accessibilityRole="header"
-        >
-          오늘 뭐 먹지?
-        </Text>
-        <Text style={styles.subtitle}>
-          재료를 입력하고 AI 추천을 받아보세요
-        </Text>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={() => navigation.navigate('Recommend')}
-          accessibilityRole="button"
-          accessibilityLabel="메뉴 추천받기 화면으로 이동"
-        >
-          <Text style={styles.buttonText}>메뉴 추천받기</Text>
-        </Pressable>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            styles.secondaryButton,
-            pressed && styles.secondaryButtonPressed,
-          ]}
-          onPress={() => navigation.navigate('Fridge')}
-          accessibilityRole="button"
-          accessibilityLabel="내 냉장고 관리 화면으로 이동"
-        >
-          <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-            내 냉장고 관리
+      {/* 상단 헤더 */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>안녕하세요,</Text>
+          <Text style={styles.userName} numberOfLines={1}>
+            {user?.email?.split('@')[0]}님
           </Text>
-        </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.content}>
+        {/* 로고 영역 */}
+        <View style={styles.logoArea}>
+          <Text style={styles.logo}>🍽️</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            오늘 뭐 먹지?
+          </Text>
+          <Text style={styles.subtitle}>
+            재료를 입력하고 AI 추천을 받아보세요
+          </Text>
+        </View>
+
+        {/* 메뉴 카드 */}
+        <View style={styles.cardArea}>
+          {/* 메뉴 추천 카드 (Primary) */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              styles.primaryCard,
+              pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+            ]}
+            onPress={() => navigation.navigate('Recommend')}
+            accessibilityRole="button"
+            accessibilityLabel="메뉴 추천받기 화면으로 이동"
+          >
+            <Text style={styles.cardIcon}>✨</Text>
+            <View style={styles.cardTextArea}>
+              <Text style={styles.primaryCardTitle}>메뉴 추천받기</Text>
+              <Text style={styles.primaryCardDesc}>AI가 맞춤 메뉴를 추천해드려요</Text>
+            </View>
+            <Text style={styles.primaryChevron}>›</Text>
+          </Pressable>
+
+          {/* 내 냉장고 카드 */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+            ]}
+            onPress={() => navigation.navigate('Fridge')}
+            accessibilityRole="button"
+            accessibilityLabel="내 냉장고 관리 화면으로 이동"
+          >
+            <Text style={styles.cardIcon}>🧊</Text>
+            <View style={styles.cardTextArea}>
+              <Text style={styles.cardTitle}>내 냉장고</Text>
+              <Text style={styles.cardDesc}>보유 재료를 관리해보세요</Text>
+            </View>
+            <Text style={styles.secondaryChevron}>›</Text>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -60,53 +86,100 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
+  },
+  greeting: {
+    fontSize: fontSize.subheadline,
+    color: colors.textHint,
+  },
+  userName: {
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+  },
   content: {
+    flex: 1,
+    paddingHorizontal: spacing.md,
+  },
+  logoArea: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+  },
+  logo: {
+    fontSize: 56,
+    marginBottom: spacing.md,
   },
   title: {
-    fontSize: fontSize.xxl,
-    fontWeight: 'bold',
-    color: colors.primary,
-    marginBottom: spacing.sm,
+    fontSize: fontSize.largeTitle,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    letterSpacing: -0.5,
+    lineHeight: 41,
   },
   subtitle: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
-    marginBottom: spacing.xxl,
+    fontSize: fontSize.body,
+    color: colors.textHint,
     textAlign: 'center',
+    marginTop: spacing.xs,
+    lineHeight: 24,
   },
-  button: {
-    backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xxl,
-    borderRadius: 12,
-    width: '100%',
-    maxWidth: 400,
+  cardArea: {
+    paddingBottom: spacing.xxl,
+    gap: spacing.sm + 4,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.card,
+    padding: spacing.md,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.md,
-    minHeight: 52,
-    justifyContent: 'center',
+    minHeight: 72,
   },
-  buttonPressed: {
-    backgroundColor: colors.primaryPressed,
+  primaryCard: {
+    backgroundColor: colors.primary,
   },
-  buttonText: {
-    color: '#fff',
-    fontSize: fontSize.lg,
-    fontWeight: '600',
+  cardIcon: {
+    fontSize: 32,
+    marginRight: spacing.sm + 4,
   },
-  secondaryButton: {
-    backgroundColor: colors.background,
-    borderWidth: 2,
-    borderColor: colors.primary,
+  cardTextArea: {
+    flex: 1,
   },
-  secondaryButtonPressed: {
-    backgroundColor: '#FFF0EA',
+  primaryCardTitle: {
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    color: '#FFFFFF',
+    marginBottom: 2,
   },
-  secondaryButtonText: {
-    color: colors.primary,
+  primaryCardDesc: {
+    fontSize: fontSize.subheadline,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  cardTitle: {
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+    marginBottom: 2,
+  },
+  cardDesc: {
+    fontSize: fontSize.subheadline,
+    color: colors.textHint,
+  },
+  primaryChevron: {
+    fontSize: fontSize.title2,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginLeft: spacing.sm,
+  },
+  secondaryChevron: {
+    fontSize: fontSize.title2,
+    color: colors.textHint,
+    marginLeft: spacing.sm,
   },
 });

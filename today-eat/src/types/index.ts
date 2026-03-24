@@ -28,12 +28,7 @@ export interface FoodPreferences {
   spicyLevel: SpicyLevel;
 }
 
-// 냉장고 재료 (Firestore 문서 내 배열로 저장 — 비용 최적화)
-export interface Ingredient {
-  name: string;
-  category: string;
-  addedAt: Timestamp;
-}
+// 냉장고 재료 타입은 src/services/fridge.ts의 FridgeItem을 사용
 
 // 메뉴 추천 결과
 export interface MenuRecommendation {

@@ -1,13 +1,21 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { defineSecret } from "firebase-functions/params";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-// Gemini API 키는 Cloud Functions Secret으로만 관리
-const geminiApiKey = defineSecret("GEMINI_API_KEY");
+// Gemini API 키는 functions/.env 파일에서 로드
+function getGeminiKey(): string {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Gemini API 키가 설정되지 않았습니다."
+    );
+  }
+  return key;
+}
 
 // 메뉴 추천 함수
 export const recommendMenu = onCall(
-  { secrets: [geminiApiKey] },
+  { invoker: "public" },
   async (request) => {
     // 인증 확인
     if (!request.auth) {
@@ -28,15 +36,26 @@ export const recommendMenu = onCall(
     }
 
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey.value());
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+      const genAI = new GoogleGenerativeAI(getGeminiKey());
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
       const prompt = buildRecommendPrompt(ingredients, preferences, situation);
       const result = await model.generateContent(prompt);
       const text = result.response.text();
 
-      return { recommendations: JSON.parse(text) };
+      // JSON 파싱 (```json ... ``` 감싸기 대응)
+      const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        console.error("AI 응답 JSON 파싱 실패:", cleaned);
+        throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
+      }
+      return { recommendations: parsed };
     } catch (error) {
+      console.error("추천 오류:", error);
+      if (error instanceof HttpsError) throw error;
       if (error instanceof Error && error.message.includes("429")) {
         throw new HttpsError(
           "resource-exhausted",
@@ -53,7 +72,7 @@ export const recommendMenu = onCall(
 
 // 레시피 조회 함수
 export const getRecipe = onCall(
-  { secrets: [geminiApiKey] },
+  { invoker: "public" },
   async (request) => {
     if (!request.auth) {
       throw new HttpsError(
@@ -72,15 +91,26 @@ export const getRecipe = onCall(
     }
 
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey.value());
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+      const genAI = new GoogleGenerativeAI(getGeminiKey());
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
       const prompt = buildRecipePrompt(menuName, servings ?? 2);
       const result = await model.generateContent(prompt);
       const text = result.response.text();
 
-      return { recipe: JSON.parse(text) };
+      // JSON 파싱 (```json ... ``` 감싸기 대응)
+      const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        console.error("AI 응답 JSON 파싱 실패:", cleaned);
+        throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
+      }
+      return { recipe: parsed };
     } catch (error) {
+      console.error("레시피 오류:", error);
+      if (error instanceof HttpsError) throw error;
       if (error instanceof Error && error.message.includes("429")) {
         throw new HttpsError(
           "resource-exhausted",
@@ -113,15 +143,15 @@ ${preferences?.allergies?.length ? `## 알레르기 (반드시 제외)\n${prefer
 ${preferences?.spicyLevel ? `## 매운맛 선호도: ${preferences.spicyLevel}/5` : ""}
 ${situation ? `## 상황: ${situation}` : ""}
 
-## 응답 형식 (반드시 JSON 배열로만 응답)
+## 응답 형식 (반드시 JSON 배열로만 응답, 마크다운 코드블록 없이 순수 JSON만)
 [
   {
     "name": "메뉴명",
     "description": "한줄 설명",
-    "difficulty": "쉬움|보통|어려움",
-    "cookingTime": 소요시간(분),
+    "difficulty": "easy",
+    "cookingTime": 30,
     "ingredients": ["필요 재료"],
-    "matchRate": 보유재료매칭률(0~100)
+    "matchRate": 80
   }
 ]`;
 }
@@ -132,7 +162,7 @@ function buildRecipePrompt(menuName: string, servings: number): string {
 
 "${menuName}" ${servings}인분 레시피를 알려주세요.
 
-## 응답 형식 (반드시 JSON으로만 응답)
+## 응답 형식 (반드시 JSON으로만 응답, 마크다운 코드블록 없이 순수 JSON만)
 {
   "menuName": "${menuName}",
   "servings": ${servings},
@@ -142,10 +172,10 @@ function buildRecipePrompt(menuName: string, servings: number): string {
   "steps": ["1단계 설명", "2단계 설명"],
   "tips": ["요리 팁"],
   "nutritionInfo": {
-    "calories": 예상칼로리(kcal),
-    "protein": 단백질(g),
-    "carbs": 탄수화물(g),
-    "fat": 지방(g)
+    "calories": 500,
+    "protein": 20,
+    "carbs": 60,
+    "fat": 15
   }
 }`;
 }

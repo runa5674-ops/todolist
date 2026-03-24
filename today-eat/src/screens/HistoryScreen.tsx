@@ -1,0 +1,181 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/RootNavigator';
+import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { useAuth } from '../contexts/AuthContext';
+import { getHistory, HistoryItem } from '../services/history';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+export default function HistoryScreen() {
+  const { user } = useAuth();
+  const navigation = useNavigation<NavigationProp>();
+  const [items, setItems] = useState<HistoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    getHistory(user.uid)
+      .then(setItems)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [user]);
+
+  // 날짜 포맷
+  const formatDate = (timestamp: { toDate?: () => Date } | null | undefined): string => {
+    if (!timestamp?.toDate) return '';
+    const date = timestamp.toDate();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const hours = date.getHours().toString().padStart(2, '0');
+    const mins = date.getMinutes().toString().padStart(2, '0');
+    return `${month}/${day} ${hours}:${mins}`;
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyIcon}>📋</Text>
+        <Text style={styles.emptyTitle}>추천 히스토리가 없어요</Text>
+        <Text style={styles.emptyDesc}>메뉴 추천을 받으면 여기에 기록됩니다</Text>
+      </View>
+    );
+  }
+
+  return (
+    <FlatList
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      data={items}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <Pressable
+          style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+          onPress={() => navigation.navigate('Recipe', { menuName: item.menuName })}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.menuName} 레시피 보기`}
+        >
+          <View style={styles.cardHeader}>
+            <Text style={styles.menuName} numberOfLines={1}>{item.menuName}</Text>
+            <View style={[
+              styles.matchBadge,
+              { backgroundColor: item.matchRate >= 70 ? colors.success : colors.warning },
+            ]}>
+              <Text style={styles.matchText}>{item.matchRate}%</Text>
+            </View>
+          </View>
+          <Text style={styles.description} numberOfLines={2}>{item.description}</Text>
+          <View style={styles.cardFooter}>
+            <Text style={styles.cookingTime}>⏱ {item.cookingTime}분</Text>
+            <Text style={styles.date}>{formatDate(item.createdAt)}</Text>
+          </View>
+        </Pressable>
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    padding: spacing.md,
+    paddingBottom: 100,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.background,
+  },
+  // 빈 상태
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.md,
+  },
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: spacing.md,
+  },
+  emptyTitle: {
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  emptyDesc: {
+    fontSize: fontSize.body,
+    color: colors.textHint,
+  },
+  // 카드
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.card,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  menuName: {
+    fontSize: fontSize.headline,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  matchBadge: {
+    borderRadius: borderRadius.tag,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginLeft: spacing.sm,
+  },
+  matchText: {
+    color: '#FFFFFF',
+    fontSize: fontSize.caption,
+    fontWeight: fontWeight.semibold,
+  },
+  description: {
+    fontSize: fontSize.subheadline,
+    color: colors.textHint,
+    lineHeight: 20,
+    marginBottom: spacing.sm,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  cookingTime: {
+    fontSize: fontSize.footnote,
+    color: colors.textSecondary,
+  },
+  date: {
+    fontSize: fontSize.footnote,
+    color: colors.textHint,
+  },
+});

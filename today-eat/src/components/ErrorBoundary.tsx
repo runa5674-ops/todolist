@@ -1,5 +1,6 @@
 import React, { Component, type ReactNode } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { colors, spacing, fontSize, borderRadius, fontWeight, shadow } from '../constants/theme';
 
 interface Props {
   children: ReactNode;
@@ -25,23 +26,25 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <View style={styles.container}>
-          <Text style={styles.emoji}>😵</Text>
-          <Text style={styles.title}>문제가 발생했습니다</Text>
-          <Text style={styles.message}>
-            앱에서 예상치 못한 오류가 발생했어요.{'\n'}
-            다시 시도해주세요.
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={this.handleRetry}
-            accessibilityRole="button"
-            accessibilityLabel="다시 시도"
-          >
-            <Text style={styles.buttonText}>다시 시도</Text>
-          </Pressable>
+          <View style={styles.card}>
+            <Text style={styles.emoji}>😵</Text>
+            <Text style={styles.title}>문제가 발생했습니다</Text>
+            <Text style={styles.message}>
+              앱에서 예상치 못한 오류가 발생했어요.{'\n'}
+              다시 시도해주세요.
+            </Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={this.handleRetry}
+              accessibilityRole="button"
+              accessibilityLabel="다시 시도"
+            >
+              <Text style={styles.buttonText}>다시 시도</Text>
+            </Pressable>
+          </View>
         </View>
       );
     }
@@ -55,41 +58,51 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    paddingHorizontal: 24,
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.lg,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.modal,
+    padding: spacing.xl,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 360,
+    ...shadow.sm,
   },
   emoji: {
     fontSize: 48,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
   },
   message: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: fontSize.body,
+    color: colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 32,
+    lineHeight: 24,
+    marginBottom: spacing.xl,
   },
   button: {
-    backgroundColor: '#FF6B35',
+    backgroundColor: colors.primary,
     paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    minHeight: 48,
+    paddingHorizontal: spacing.xl,
+    borderRadius: borderRadius.pill,
+    minHeight: 50,
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonPressed: {
-    backgroundColor: '#E55A2B',
+    backgroundColor: colors.primaryDark,
+    transform: [{ scale: 0.97 }],
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
   },
 });

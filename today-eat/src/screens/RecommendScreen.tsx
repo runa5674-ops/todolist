@@ -1,15 +1,520 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { commonStyles } from '../constants/theme';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+  ActivityIndicator,
+  Platform,
+  Alert,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/RootNavigator';
+import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { useAuth } from '../contexts/AuthContext';
+import { subscribeIngredients, FridgeItem } from '../services/fridge';
+import { recommendMenu } from '../services/gemini';
+import { saveToHistory } from '../services/history';
+import type { MenuRecommendation, Difficulty } from '../types';
+import { difficultyLabel } from '../types';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function RecommendScreen() {
-  return (
-    <SafeAreaView style={commonStyles.screenContainer}>
-      <View style={commonStyles.screenContent}>
-        <Text style={commonStyles.screenTitle}>메뉴 추천</Text>
-        <Text style={commonStyles.placeholderText}>추천 기능 준비 중...</Text>
+  const navigation = useNavigation<NavigationProp>();
+  const { user } = useAuth();
+  const [ingredients, setIngredients] = useState<FridgeItem[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [recommendations, setRecommendations] = useState<MenuRecommendation[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadingIngredients, setLoadingIngredients] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // 선택된 재료 이름 Set (렌더마다 재계산 방지)
+  const selectedNamesSet = useMemo(
+    () => new Set(
+      ingredients
+        .filter((item) => selectedIds.has(item.id))
+        .map((item) => item.name)
+    ),
+    [ingredients, selectedIds],
+  );
+
+  // 냉장고 재료 불러오기
+  useEffect(() => {
+    if (!user) return;
+    const unsubscribe = subscribeIngredients(
+      user.uid,
+      (items) => {
+        setIngredients(items);
+        setLoadingIngredients(false);
+      },
+      () => setLoadingIngredients(false),
+    );
+    return unsubscribe;
+  }, [user]);
+
+  // 재료 선택/해제
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  // 전체 선택/해제
+  const toggleAll = () => {
+    if (selectedIds.size === ingredients.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(ingredients.map((i) => i.id)));
+    }
+  };
+
+  // 추천 요청
+  const handleRecommend = async () => {
+    if (selectedNamesSet.size === 0) {
+      const msg = '재료를 1개 이상 선택해주세요.';
+      Platform.OS === 'web' ? window.alert(msg) : Alert.alert('알림', msg);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setRecommendations([]);
+
+    try {
+      const result = await recommendMenu({ ingredients: Array.from(selectedNamesSet) });
+      setRecommendations(result);
+      // 히스토리에 자동 저장
+      if (user) {
+        saveToHistory(user.uid, result).catch(() => {});
+      }
+    } catch (err: any) {
+      const message = err?.message || '추천 중 오류가 발생했습니다.';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 난이도 색상
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return colors.success;
+      case 'medium': return colors.warning;
+      case 'hard': return colors.error;
+      default: return colors.textHint;
+    }
+  };
+
+  if (loadingIngredients) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
-    </SafeAreaView>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+      {/* 재료가 없는 경우 */}
+      {ingredients.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyIcon}>🧊</Text>
+          <Text style={styles.emptyTitle}>냉장고가 비어있어요</Text>
+          <Text style={styles.emptyDesc}>
+            먼저 냉장고 탭에서 재료를 추가해주세요
+          </Text>
+        </View>
+      ) : (
+        <>
+          {/* 재료 선택 영역 */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>재료 선택</Text>
+              <Pressable
+                onPress={toggleAll}
+                style={({ pressed }) => [styles.selectAllButton, pressed && { opacity: 0.6 }]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.selectAllText}>
+                  {selectedIds.size === ingredients.length ? '전체 해제' : '전체 선택'}
+                </Text>
+              </Pressable>
+            </View>
+            <View style={styles.chipContainer}>
+              {ingredients.map((item) => {
+                const isSelected = selectedIds.has(item.id);
+                return (
+                  <Pressable
+                    key={item.id}
+                    style={[styles.chip, isSelected && styles.chipSelected]}
+                    onPress={() => toggleSelect(item.id)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isSelected }}
+                    accessibilityLabel={item.name}
+                  >
+                    <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+                      {item.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* 추천 버튼 */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.recommendButton,
+              pressed && { opacity: 0.85 },
+              loading && styles.recommendButtonDisabled,
+            ]}
+            onPress={handleRecommend}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="AI 메뉴 추천받기"
+          >
+            {loading ? (
+              <View style={styles.loadingRow}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.recommendButtonText}>  추천 중...</Text>
+              </View>
+            ) : (
+              <Text style={styles.recommendButtonText}>
+                ✨ AI 메뉴 추천받기 ({selectedIds.size}개 재료)
+              </Text>
+            )}
+          </Pressable>
+
+          {/* 에러 메시지 */}
+          {error && (
+            <View style={styles.errorCard}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          {/* 추천 결과 */}
+          {recommendations.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>추천 메뉴</Text>
+              {recommendations.map((menu, index) => (
+                <Pressable
+                  key={index}
+                  style={({ pressed }) => [styles.menuCard, pressed && { opacity: 0.85 }]}
+                  onPress={() => navigation.navigate('Recipe', { menuName: menu.name })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${menu.name} 레시피 보기`}
+                >
+                  <View style={styles.menuHeader}>
+                    <Text style={styles.menuName}>{menu.name}</Text>
+                    <View style={[
+                      styles.matchBadge,
+                      { backgroundColor: menu.matchRate >= 70 ? colors.success : colors.warning },
+                    ]}>
+                      <Text style={styles.matchText}>{menu.matchRate}%</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.menuDesc}>{menu.description}</Text>
+
+                  <View style={styles.menuMeta}>
+                    <View style={styles.metaItem}>
+                      <Text style={styles.metaLabel}>난이도</Text>
+                      <Text style={[styles.metaValue, { color: getDifficultyColor(menu.difficulty) }]}>
+                        {difficultyLabel[menu.difficulty as Difficulty] || menu.difficulty}
+                      </Text>
+                    </View>
+                    <View style={styles.metaDivider} />
+                    <View style={styles.metaItem}>
+                      <Text style={styles.metaLabel}>소요시간</Text>
+                      <Text style={styles.metaValue}>{menu.cookingTime}분</Text>
+                    </View>
+                    <View style={styles.metaDivider} />
+                    <View style={styles.metaItem}>
+                      <Text style={styles.metaLabel}>재료 매칭</Text>
+                      <Text style={styles.metaValue}>{menu.matchRate}%</Text>
+                    </View>
+                  </View>
+
+                  {/* 필요 재료 */}
+                  <View style={styles.ingredientList}>
+                    <Text style={styles.ingredientLabel}>필요 재료:</Text>
+                    <View style={styles.ingredientChips}>
+                      {menu.ingredients.map((ing, i) => {
+                        const isOwned = selectedNamesSet.has(ing);
+                        return (
+                          <View
+                            key={i}
+                            style={[styles.ingredientChip, isOwned && styles.ingredientChipOwned]}
+                          >
+                            <Text style={[
+                              styles.ingredientChipText,
+                              isOwned && styles.ingredientChipTextOwned,
+                            ]}>
+                              {isOwned ? '✓ ' : ''}{ing}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  </View>
+
+                  {/* 레시피 보기 안내 */}
+                  <View style={styles.recipeHint}>
+                    <Text style={styles.recipeHintText}>탭하여 레시피 보기</Text>
+                    <Text style={styles.recipeHintChevron}>›</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </>
+      )}
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  contentContainer: {
+    padding: spacing.md,
+    paddingBottom: spacing.xxl,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.background,
+  },
+  // 빈 상태
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 120,
+  },
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: spacing.md,
+  },
+  emptyTitle: {
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  emptyDesc: {
+    fontSize: fontSize.body,
+    color: colors.textHint,
+    textAlign: 'center',
+  },
+  // 섹션
+  section: {
+    marginBottom: spacing.xl,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.sm + 4,
+  },
+  sectionTitle: {
+    fontSize: fontSize.headline,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+  },
+  selectAllButton: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  selectAllText: {
+    fontSize: fontSize.subheadline,
+    color: colors.primary,
+  },
+  // 재료 칩
+  chipContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  chip: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 0.5,
+    borderColor: colors.border,
+  },
+  chipSelected: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  chipText: {
+    fontSize: fontSize.subheadline,
+    color: colors.textPrimary,
+  },
+  chipTextSelected: {
+    color: '#FFFFFF',
+    fontWeight: fontWeight.semibold,
+  },
+  // 추천 버튼
+  recommendButton: {
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.card,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginBottom: spacing.xl,
+  },
+  recommendButtonDisabled: {
+    opacity: 0.6,
+  },
+  recommendButtonText: {
+    color: '#FFFFFF',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  // 에러
+  errorCard: {
+    backgroundColor: '#FFF0F0',
+    borderRadius: borderRadius.card,
+    padding: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  errorText: {
+    color: colors.error,
+    fontSize: fontSize.subheadline,
+    textAlign: 'center',
+  },
+  // 메뉴 카드
+  menuCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.card,
+    padding: spacing.md,
+    marginTop: spacing.sm + 4,
+  },
+  menuHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  menuName: {
+    fontSize: fontSize.headline,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  matchBadge: {
+    borderRadius: borderRadius.tag,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginLeft: spacing.sm,
+  },
+  matchText: {
+    color: '#FFFFFF',
+    fontSize: fontSize.caption,
+    fontWeight: fontWeight.semibold,
+  },
+  menuDesc: {
+    fontSize: fontSize.subheadline,
+    color: colors.textHint,
+    marginBottom: spacing.sm + 4,
+    lineHeight: 20,
+  },
+  // 메타 정보
+  menuMeta: {
+    flexDirection: 'row',
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.button,
+    padding: spacing.sm + 4,
+    marginBottom: spacing.sm + 4,
+  },
+  metaItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  metaLabel: {
+    fontSize: fontSize.caption,
+    color: colors.textHint,
+    marginBottom: 2,
+  },
+  metaValue: {
+    fontSize: fontSize.subheadline,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+  },
+  metaDivider: {
+    width: 0.5,
+    backgroundColor: colors.border,
+  },
+  // 필요 재료
+  ingredientList: {
+    marginTop: spacing.xs,
+  },
+  ingredientLabel: {
+    fontSize: fontSize.footnote,
+    color: colors.textHint,
+    marginBottom: spacing.xs,
+  },
+  ingredientChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  ingredientChip: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.tag,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  ingredientChipOwned: {
+    backgroundColor: '#E8F5E9',
+  },
+  ingredientChipText: {
+    fontSize: fontSize.caption,
+    color: colors.textHint,
+  },
+  ingredientChipTextOwned: {
+    color: colors.success,
+    fontWeight: fontWeight.semibold,
+  },
+  // 레시피 보기 힌트
+  recipeHint: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: spacing.sm + 4,
+    paddingTop: spacing.sm + 4,
+    borderTopWidth: 0.5,
+    borderTopColor: colors.border,
+  },
+  recipeHintText: {
+    fontSize: fontSize.subheadline,
+    color: colors.primary,
+    fontWeight: fontWeight.semibold,
+  },
+  recipeHintChevron: {
+    fontSize: fontSize.body,
+    color: colors.primary,
+    marginLeft: 4,
+  },
+});

@@ -1,43 +1,185 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { ActivityIndicator, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../contexts/AuthContext';
+import LoginScreen from '../screens/LoginScreen';
 import HomeScreen from '../screens/HomeScreen';
 import RecommendScreen from '../screens/RecommendScreen';
 import FridgeScreen from '../screens/FridgeScreen';
-import { colors } from '../constants/theme';
+import MyPageScreen from '../screens/MyPageScreen';
+import RecipeScreen from '../screens/RecipeScreen';
+import PreferencesScreen from '../screens/PreferencesScreen';
+import HistoryScreen from '../screens/HistoryScreen';
+import { colors, fontSize, fontWeight } from '../constants/theme';
 
+// 타입 정의
 export type RootStackParamList = {
+  Login: undefined;
+  MainTabs: undefined;
+  Recipe: { menuName: string };
+  Preferences: undefined;
+  History: undefined;
+};
+
+export type TabParamList = {
   Home: undefined;
   Recommend: undefined;
   Fridge: undefined;
+  MyPage: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
-export default function RootNavigator() {
+// 탭 아이콘 매핑
+const TAB_ICONS: Record<keyof TabParamList, { focused: keyof typeof Ionicons.glyphMap; default: keyof typeof Ionicons.glyphMap }> = {
+  Home: { focused: 'home', default: 'home-outline' },
+  Recommend: { focused: 'sparkles', default: 'sparkles-outline' },
+  Fridge: { focused: 'cube', default: 'cube-outline' },
+  MyPage: { focused: 'person', default: 'person-outline' },
+};
+
+// 탭 라벨
+const TAB_LABELS: Record<keyof TabParamList, string> = {
+  Home: '홈',
+  Recommend: '추천',
+  Fridge: '냉장고',
+  MyPage: '마이',
+};
+
+// 하단 탭 네비게이터
+function MainTabs() {
   return (
-    <Stack.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: 'bold' },
-      }}
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        // 탭 아이콘
+        tabBarIcon: ({ focused, color, size }) => {
+          const icons = TAB_ICONS[route.name];
+          const iconName = focused ? icons.focused : icons.default;
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+        // 탭 라벨
+        tabBarLabel: TAB_LABELS[route.name],
+        // 스타일
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textHint,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 0.5,
+        },
+        tabBarLabelStyle: {
+          fontSize: fontSize.caption,
+          fontWeight: fontWeight.regular,
+        },
+        // 헤더 스타일
+        headerStyle: {
+          backgroundColor: colors.background,
+        },
+        headerTintColor: colors.primary,
+        headerTitleStyle: {
+          fontWeight: fontWeight.semibold,
+          fontSize: fontSize.body,
+          color: colors.textPrimary,
+        },
+        headerShadowVisible: false,
+      })}
     >
-      <Stack.Screen
+      <Tab.Screen
         name="Home"
         component={HomeScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
+      <Tab.Screen
         name="Recommend"
         component={RecommendScreen}
         options={{ title: '메뉴 추천' }}
       />
-      <Stack.Screen
+      <Tab.Screen
         name="Fridge"
         component={FridgeScreen}
         options={{ title: '내 냉장고' }}
       />
+      <Tab.Screen
+        name="MyPage"
+        component={MyPageScreen}
+        options={{ headerShown: false }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+// 루트 네비게이터 (로그인 분기)
+export default function RootNavigator() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {user ? (
+        <>
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <Stack.Screen
+            name="Recipe"
+            component={RecipeScreen}
+            options={{
+              headerShown: true,
+              title: '레시피',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.primary,
+              headerTitleStyle: {
+                fontWeight: fontWeight.semibold,
+                fontSize: fontSize.body,
+                color: colors.textPrimary,
+              },
+              headerShadowVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="Preferences"
+            component={PreferencesScreen}
+            options={{
+              headerShown: true,
+              title: '음식 취향 설정',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.primary,
+              headerTitleStyle: {
+                fontWeight: fontWeight.semibold,
+                fontSize: fontSize.body,
+                color: colors.textPrimary,
+              },
+              headerShadowVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="History"
+            component={HistoryScreen}
+            options={{
+              headerShown: true,
+              title: '추천 히스토리',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.primary,
+              headerTitleStyle: {
+                fontWeight: fontWeight.semibold,
+                fontSize: fontSize.body,
+                color: colors.textPrimary,
+              },
+              headerShadowVisible: false,
+            }}
+          />
+        </>
+      ) : (
+        <Stack.Screen name="Login" component={LoginScreen} />
+      )}
     </Stack.Navigator>
   );
 }

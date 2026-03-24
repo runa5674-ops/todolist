@@ -1,15 +1,348 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { commonStyles } from '../constants/theme';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  FlatList,
+  ScrollView,
+  Alert,
+  Platform,
+  ActivityIndicator,
+} from 'react-native';
+import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  CATEGORIES,
+  CategoryKey,
+  FridgeItem,
+  addIngredient,
+  deleteIngredient,
+  subscribeIngredients,
+} from '../services/fridge';
+import AddIngredientModal from '../components/AddIngredientModal';
 
-export default function FridgeScreen() {
+// 카테고리 Map (성능 최적화 — 컴포넌트 외부에서 1회만 생성)
+const CATEGORY_MAP = new Map(
+  CATEGORIES.map((c) => [c.key, { icon: c.icon, label: c.label }])
+);
+const getCategoryIcon = (key: string) => CATEGORY_MAP.get(key)?.icon ?? '📦';
+const getCategoryLabel = (key: string) => CATEGORY_MAP.get(key)?.label ?? '기타';
+
+// 필터 데이터 (전체 + 카테고리)
+const FILTER_DATA = [
+  { key: 'all' as const, label: '전체', icon: '🗂️' },
+  ...CATEGORIES,
+];
+
+// 카테고리 필터 바 (외부 정의로 불필요한 리마운트 방지)
+function FilterBar({ selectedFilter, onSelect }: {
+  selectedFilter: CategoryKey | 'all';
+  onSelect: (key: CategoryKey | 'all') => void;
+}) {
   return (
-    <SafeAreaView style={commonStyles.screenContainer}>
-      <View style={commonStyles.screenContent}>
-        <Text style={commonStyles.screenTitle}>내 냉장고</Text>
-        <Text style={commonStyles.placeholderText}>냉장고 관리 기능 준비 중...</Text>
-      </View>
-    </SafeAreaView>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.filterList}
+      style={styles.filterContainer}
+    >
+      {FILTER_DATA.map((cat) => {
+        const isSelected = selectedFilter === cat.key;
+        return (
+          <Pressable
+            key={cat.key}
+            style={[styles.filterChip, isSelected && styles.filterChipSelected]}
+            onPress={() => onSelect(cat.key)}
+            accessibilityRole="button"
+            accessibilityLabel={`${cat.label} 필터`}
+            accessibilityState={{ selected: isSelected }}
+          >
+            <Text style={styles.filterIcon}>{cat.icon}</Text>
+            <Text style={[styles.filterLabel, isSelected && styles.filterLabelSelected]}>
+              {cat.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
+
+export default function FridgeScreen() {
+  const { user } = useAuth();
+  const [items, setItems] = useState<FridgeItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState<CategoryKey | 'all'>('all');
+
+  // Firestore 실시간 구독
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = subscribeIngredients(
+      user.uid,
+      (ingredients) => {
+        setItems(ingredients);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('재료 로드 실패:', error);
+        if (error.message?.includes('requires an index')) {
+          Alert.alert(
+            '인덱스 필요',
+            'Firebase 콘솔에서 Firestore 복합 인덱스를 생성해야 합니다. 콘솔 로그에서 링크를 확인하세요.',
+          );
+        }
+        setLoading(false);
+      },
+    );
+
+    return unsubscribe;
+  }, [user]);
+
+  // 재료 추가
+  const handleAdd = async (name: string, category: CategoryKey) => {
+    if (!user) return;
+    try {
+      await addIngredient(user.uid, name, category);
+    } catch (error) {
+      Alert.alert('오류', '재료 추가에 실패했습니다.');
+    }
+  };
+
+  // 재료 삭제 (웹에서는 window.confirm 사용)
+  const handleDelete = async (item: FridgeItem) => {
+    const confirmed = Platform.OS === 'web'
+      ? window.confirm(`'${item.name}'을(를) 삭제할까요?`)
+      : await new Promise<boolean>((resolve) =>
+          Alert.alert('재료 삭제', `'${item.name}'을(를) 삭제할까요?`, [
+            { text: '취소', style: 'cancel', onPress: () => resolve(false) },
+            { text: '삭제', style: 'destructive', onPress: () => resolve(true) },
+          ]),
+        );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteIngredient(item.id);
+    } catch (error) {
+      Alert.alert('오류', '삭제에 실패했습니다.');
+    }
+  };
+
+  // 카테고리 필터링
+  const filteredItems = selectedFilter === 'all'
+    ? items
+    : items.filter((item) => item.category === selectedFilter);
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* 카테고리 필터 */}
+      <FilterBar selectedFilter={selectedFilter} onSelect={setSelectedFilter} />
+
+      {/* 재료 목록 */}
+      {filteredItems.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyIcon}>🧊</Text>
+          <Text style={styles.emptyTitle}>
+            {selectedFilter === 'all' ? '냉장고가 비어있어요' : `${getCategoryLabel(selectedFilter)} 재료가 없어요`}
+          </Text>
+          <Text style={styles.emptyDesc}>
+            아래 버튼을 눌러 재료를 추가해보세요
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredItems}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <View style={styles.ingredientCard}>
+              <View style={styles.ingredientRow}>
+                <Text style={styles.ingredientIcon}>{getCategoryIcon(item.category)}</Text>
+                <View style={styles.ingredientInfo}>
+                  <Text style={styles.ingredientName}>{item.name}</Text>
+                  <Text style={styles.ingredientCategory}>{getCategoryLabel(item.category)}</Text>
+                </View>
+                <Pressable
+                  onPress={() => handleDelete(item)}
+                  style={({ pressed }) => [
+                    styles.deleteButton,
+                    pressed && { opacity: 0.6 },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.name} 삭제`}
+                >
+                  <Text style={styles.deleteText}>삭제</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+        />
+      )}
+
+      {/* 재료 추가 버튼 (하단 고정) */}
+      <View style={styles.bottomBar}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.addButton,
+            pressed && { opacity: 0.85 },
+          ]}
+          onPress={() => setModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="재료 추가"
+        >
+          <Text style={styles.addButtonText}>+ 재료 추가</Text>
+        </Pressable>
+      </View>
+
+      {/* 재료 추가 모달 */}
+      <AddIngredientModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onAdd={handleAdd}
+        initialCategory={selectedFilter !== 'all' ? selectedFilter : undefined}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.background,
+  },
+  // 카테고리 필터
+  filterContainer: {
+    flexGrow: 0,
+  },
+  filterList: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    gap: spacing.sm,
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 4,
+  },
+  filterChipSelected: {
+    backgroundColor: colors.primary,
+  },
+  filterIcon: {
+    fontSize: 14,
+  },
+  filterLabel: {
+    fontSize: fontSize.subheadline,
+    color: colors.textPrimary,
+  },
+  filterLabelSelected: {
+    color: '#FFFFFF',
+    fontWeight: fontWeight.semibold,
+  },
+  // 빈 상태
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: spacing.md,
+  },
+  emptyTitle: {
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  emptyDesc: {
+    fontSize: fontSize.body,
+    color: colors.textHint,
+  },
+  // 재료 목록
+  listContent: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: 100,
+  },
+  ingredientCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.card,
+    marginBottom: spacing.sm,
+  },
+  ingredientRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    minHeight: 56,
+  },
+  ingredientIcon: {
+    fontSize: 24,
+    marginRight: spacing.sm + 4,
+  },
+  ingredientInfo: {
+    flex: 1,
+  },
+  ingredientName: {
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+  },
+  ingredientCategory: {
+    fontSize: fontSize.footnote,
+    color: colors.textHint,
+    marginTop: 2,
+  },
+  deleteButton: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deleteText: {
+    fontSize: fontSize.subheadline,
+    color: colors.error,
+  },
+  // 하단 추가 버튼
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl,
+    paddingTop: spacing.sm,
+    backgroundColor: colors.background,
+  },
+  addButton: {
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.card,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  addButtonText: {
+    color: '#FFFFFF',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+});
