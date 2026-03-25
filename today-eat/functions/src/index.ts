@@ -28,10 +28,22 @@ export const recommendMenu = onCall(
     const { ingredients, preferences, situation } = request.data;
 
     // 입력 검증
-    if (!ingredients || !Array.isArray(ingredients)) {
+    if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
       throw new HttpsError(
         "invalid-argument",
         "재료 목록이 필요합니다."
+      );
+    }
+    if (ingredients.length > 50) {
+      throw new HttpsError(
+        "invalid-argument",
+        "재료는 최대 50개까지 입력할 수 있습니다."
+      );
+    }
+    if (!ingredients.every((i: unknown) => typeof i === "string" && (i as string).length <= 50)) {
+      throw new HttpsError(
+        "invalid-argument",
+        "재료 형식이 올바르지 않습니다."
       );
     }
 
@@ -50,6 +62,9 @@ export const recommendMenu = onCall(
         parsed = JSON.parse(cleaned);
       } catch {
         console.error("AI 응답 JSON 파싱 실패:", cleaned);
+        throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
+      }
+      if (!Array.isArray(parsed)) {
         throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
       }
       return { recommendations: parsed };
@@ -105,6 +120,9 @@ export const getRecipe = onCall(
         parsed = JSON.parse(cleaned);
       } catch {
         console.error("AI 응답 JSON 파싱 실패:", cleaned);
+        throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
+      }
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
         throw new HttpsError("internal", "AI 응답 형식이 올바르지 않습니다. 다시 시도해주세요.");
       }
       return { recipe: parsed };

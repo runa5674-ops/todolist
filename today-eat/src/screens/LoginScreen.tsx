@@ -109,7 +109,7 @@ export default function LoginScreen() {
             accessibilityLabel={isSignUp ? '회원가입' : '로그인'}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.textOnPrimary} />
             ) : (
               <Text style={styles.buttonText}>
                 {isSignUp ? '회원가입' : '로그인'}
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
   },
   logo: {
     fontSize: 56,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   title: {
     fontSize: fontSize.largeTitle,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   form: {
     width: '100%',
     maxWidth: 340,
-    gap: spacing.sm + 4,
+    gap: spacing.md,
   },
   input: {
     backgroundColor: colors.surface,
@@ -190,12 +190,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
   switchButton: {
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
     minHeight: 44,
     justifyContent: 'center',
   },

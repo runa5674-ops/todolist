@@ -21,6 +21,8 @@ import {
   subscribeIngredients,
 } from '../services/fridge';
 import AddIngredientModal from '../components/AddIngredientModal';
+import { FridgeSkeleton } from '../components/SkeletonLoader';
+import { warningHaptic, mediumHaptic } from '../utils/haptics';
 
 // 카테고리 Map (성능 최적화 — 컴포넌트 외부에서 1회만 생성)
 const CATEGORY_MAP = new Map(
@@ -106,6 +108,7 @@ export default function FridgeScreen() {
     if (!user) return;
     try {
       await addIngredient(user.uid, name, category);
+      mediumHaptic();
     } catch (error) {
       Alert.alert('오류', '재료 추가에 실패했습니다.');
     }
@@ -113,14 +116,19 @@ export default function FridgeScreen() {
 
   // 재료 삭제 (웹에서는 window.confirm 사용)
   const handleDelete = async (item: FridgeItem) => {
-    const confirmed = Platform.OS === 'web'
-      ? window.confirm(`'${item.name}'을(를) 삭제할까요?`)
-      : await new Promise<boolean>((resolve) =>
-          Alert.alert('재료 삭제', `'${item.name}'을(를) 삭제할까요?`, [
-            { text: '취소', style: 'cancel', onPress: () => resolve(false) },
-            { text: '삭제', style: 'destructive', onPress: () => resolve(true) },
-          ]),
-        );
+    warningHaptic();
+    const confirmed = await new Promise<boolean>((resolve) => {
+      if (Platform.OS === 'web') {
+        resolve(typeof window !== 'undefined'
+          ? window.confirm(`'${item.name}'을(를) 삭제할까요?`)
+          : false);
+        return;
+      }
+      Alert.alert('재료 삭제', `'${item.name}'을(를) 삭제할까요?`, [
+        { text: '취소', style: 'cancel', onPress: () => resolve(false) },
+        { text: '삭제', style: 'destructive', onPress: () => resolve(true) },
+      ]);
+    });
 
     if (!confirmed) return;
 
@@ -138,8 +146,8 @@ export default function FridgeScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.container}>
+        <FridgeSkeleton />
       </View>
     );
   }
@@ -232,8 +240,8 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   filterList: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 4,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.md,
     gap: spacing.sm,
   },
   filterChip: {
@@ -256,7 +264,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   filterLabelSelected: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontWeight: fontWeight.semibold,
   },
   // 빈 상태
@@ -264,11 +272,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   emptyTitle: {
     fontSize: fontSize.title3,
@@ -282,7 +290,7 @@ const styles = StyleSheet.create({
   },
   // 재료 목록
   listContent: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
     paddingBottom: 100,
   },
   ingredientCard: {
@@ -293,12 +301,12 @@ const styles = StyleSheet.create({
   ingredientRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing.md,
+    padding: spacing.base,
     minHeight: 56,
   },
   ingredientIcon: {
     fontSize: 24,
-    marginRight: spacing.sm + 4,
+    marginRight: spacing.md,
   },
   ingredientInfo: {
     flex: 1,
@@ -329,8 +337,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.base,
+    paddingBottom: spacing.lg,
     paddingTop: spacing.sm,
     backgroundColor: colors.background,
   },
@@ -341,7 +349,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButtonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

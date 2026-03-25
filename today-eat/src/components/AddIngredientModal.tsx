@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 4,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.md,
   },
   headerButton: {
     minHeight: 44,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   inputSection: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
     marginTop: spacing.sm,
   },
   label: {
@@ -219,12 +219,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   categorySection: {
-    marginTop: spacing.xl,
-    paddingHorizontal: spacing.md,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.base,
   },
   categoryList: {
     gap: spacing.sm,
-    paddingRight: spacing.md,
+    paddingRight: spacing.base,
   },
   categoryChip: {
     flexDirection: 'row',
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   categoryLabelSelected: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontWeight: fontWeight.semibold,
   },
 });

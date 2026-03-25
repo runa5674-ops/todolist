@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl + 20,
+    padding: spacing.base,
+    paddingBottom: spacing.xxxl,
   },
   loadingContainer: {
     flex: 1,
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   },
   // 섹션
   section: {
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   sectionTitle: {
     fontSize: fontSize.headline,
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   sectionDesc: {
     fontSize: fontSize.footnote,
     color: colors.textHint,
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.md,
   },
   // 입력
   inputRow: {
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButtonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.subheadline,
     fontWeight: fontWeight.semibold,
   },
@@ -319,11 +319,11 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   chipSelectedText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontWeight: fontWeight.semibold,
   },
   chipDangerText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontWeight: fontWeight.semibold,
   },
   chipRemovable: {
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   chipRemovableText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.subheadline,
     fontWeight: fontWeight.semibold,
   },
@@ -345,19 +345,19 @@ const styles = StyleSheet.create({
   spicyButton: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.sm + 4,
+    padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 44,
   },
   spicyButtonSelected: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: colors.spicyBackground,
     borderWidth: 0.5,
     borderColor: colors.warning,
   },
   spicyEmoji: {
     fontSize: 14,
-    marginRight: spacing.sm + 4,
+    marginRight: spacing.md,
     minWidth: 80,
   },
   spicyEmojiSelected: {
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   saveButtonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

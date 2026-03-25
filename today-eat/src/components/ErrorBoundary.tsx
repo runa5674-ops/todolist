@@ -59,12 +59,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.base,
   },
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.modal,
-    padding: spacing.xl,
+    padding: spacing.lg,
     alignItems: 'center',
     width: '100%',
     maxWidth: 360,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   emoji: {
     fontSize: 48,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   title: {
     fontSize: fontSize.title3,
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   button: {
     backgroundColor: colors.primary,
     paddingVertical: 14,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.pill,
     minHeight: 50,
     justifyContent: 'center',
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.97 }],
   },
   buttonText: {
-    color: '#fff',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

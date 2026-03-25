@@ -19,6 +19,8 @@ import { recommendMenu } from '../services/gemini';
 import { saveToHistory } from '../services/history';
 import type { MenuRecommendation, Difficulty } from '../types';
 import { difficultyLabel } from '../types';
+import FadeInView from '../components/FadeInView';
+import { lightHaptic, successHaptic } from '../utils/haptics';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -31,6 +33,7 @@ export default function RecommendScreen() {
   const [loading, setLoading] = useState(false);
   const [loadingIngredients, setLoadingIngredients] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadingMessage, setLoadingMessage] = useState('추천 중...');
 
   // 선택된 재료 이름 Set (렌더마다 재계산 방지)
   const selectedNamesSet = useMemo(
@@ -58,6 +61,7 @@ export default function RecommendScreen() {
 
   // 재료 선택/해제
   const toggleSelect = (id: string) => {
+    lightHaptic();
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -89,15 +93,25 @@ export default function RecommendScreen() {
     setLoading(true);
     setError(null);
     setRecommendations([]);
+    setLoadingMessage('재료를 분석하고 있어요...');
+
+    // 단계별 메시지 타이머
+    const timer1 = setTimeout(() => setLoadingMessage('맛있는 메뉴를 찾고 있어요...'), 2000);
+    const timer2 = setTimeout(() => setLoadingMessage('레시피를 정리하고 있어요...'), 5000);
 
     try {
       const result = await recommendMenu({ ingredients: Array.from(selectedNamesSet) });
+      clearTimeout(timer1);
+      clearTimeout(timer2);
       setRecommendations(result);
+      successHaptic();
       // 히스토리에 자동 저장
       if (user) {
         saveToHistory(user.uid, result).catch(() => {});
       }
     } catch (err: any) {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
       const message = err?.message || '추천 중 오류가 발생했습니다.';
       setError(message);
     } finally {
@@ -185,8 +199,8 @@ export default function RecommendScreen() {
           >
             {loading ? (
               <View style={styles.loadingRow}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
-                <Text style={styles.recommendButtonText}>  추천 중...</Text>
+                <ActivityIndicator size="small" color={colors.textOnPrimary} />
+                <Text style={styles.recommendButtonText}>  {loadingMessage}</Text>
               </View>
             ) : (
               <Text style={styles.recommendButtonText}>
@@ -207,8 +221,8 @@ export default function RecommendScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>추천 메뉴</Text>
               {recommendations.map((menu, index) => (
+                <FadeInView key={menu.name} delay={index * 150}>
                 <Pressable
-                  key={index}
                   style={({ pressed }) => [styles.menuCard, pressed && { opacity: 0.85 }]}
                   onPress={() => navigation.navigate('Recipe', { menuName: menu.name })}
                   accessibilityRole="button"
@@ -273,6 +287,7 @@ export default function RecommendScreen() {
                     <Text style={styles.recipeHintChevron}>›</Text>
                   </View>
                 </Pressable>
+                </FadeInView>
               ))}
             </View>
           )}
@@ -288,7 +303,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   contentContainer: {
-    padding: spacing.md,
+    padding: spacing.base,
     paddingBottom: spacing.xxl,
   },
   loadingContainer: {
@@ -306,7 +321,7 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   emptyTitle: {
     fontSize: fontSize.title3,
@@ -321,13 +336,13 @@ const styles = StyleSheet.create({
   },
   // 섹션
   section: {
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.md,
   },
   sectionTitle: {
     fontSize: fontSize.headline,
@@ -369,7 +384,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   chipTextSelected: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontWeight: fontWeight.semibold,
   },
   // 추천 버튼
@@ -378,13 +393,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.card,
     paddingVertical: 16,
     alignItems: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   recommendButtonDisabled: {
     opacity: 0.6,
   },
   recommendButtonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
@@ -394,10 +409,10 @@ const styles = StyleSheet.create({
   },
   // 에러
   errorCard: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.errorBackground,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
-    marginBottom: spacing.xl,
+    padding: spacing.base,
+    marginBottom: spacing.lg,
   },
   errorText: {
     color: colors.error,
@@ -408,8 +423,8 @@ const styles = StyleSheet.create({
   menuCard: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
-    marginTop: spacing.sm + 4,
+    padding: spacing.base,
+    marginTop: spacing.md,
   },
   menuHeader: {
     flexDirection: 'row',
@@ -430,14 +445,14 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   matchText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.caption,
     fontWeight: fontWeight.semibold,
   },
   menuDesc: {
     fontSize: fontSize.subheadline,
     color: colors.textHint,
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.md,
     lineHeight: 20,
   },
   // 메타 정보
@@ -445,8 +460,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.background,
     borderRadius: borderRadius.button,
-    padding: spacing.sm + 4,
-    marginBottom: spacing.sm + 4,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
   metaItem: {
     flex: 1,
@@ -487,7 +502,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   ingredientChipOwned: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.successBackground,
   },
   ingredientChipText: {
     fontSize: fontSize.caption,
@@ -502,8 +517,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.sm + 4,
-    paddingTop: spacing.sm + 4,
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
     borderTopWidth: 0.5,
     borderTopColor: colors.border,
   },

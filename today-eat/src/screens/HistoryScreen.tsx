@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   FlatList,
   Pressable,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -21,14 +22,27 @@ export default function HistoryScreen() {
   const navigation = useNavigation<NavigationProp>();
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
+  const loadData = useCallback(() => {
     if (!user) return;
     getHistory(user.uid)
       .then(setItems)
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
   }, [user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    loadData();
+  };
 
   // 날짜 포맷
   const formatDate = (timestamp: { toDate?: () => Date } | null | undefined): string => {
@@ -65,6 +79,9 @@ export default function HistoryScreen() {
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+      }
       renderItem={({ item }) => (
         <Pressable
           style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
@@ -98,7 +115,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: spacing.md,
+    padding: spacing.base,
     paddingBottom: 100,
   },
   loadingContainer: {
@@ -113,11 +130,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   emptyTitle: {
     fontSize: fontSize.title3,
@@ -133,7 +150,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
+    padding: spacing.base,
     marginBottom: spacing.sm,
   },
   cardHeader: {
@@ -155,7 +172,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   matchText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.caption,
     fontWeight: fontWeight.semibold,
   },

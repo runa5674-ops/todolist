@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
 import { getRecipe } from '../services/gemini';
 import type { Recipe } from '../types';
+import FadeInView from '../components/FadeInView';
 
 type RecipeRouteProp = RouteProp<RootStackParamList, 'Recipe'>;
 
@@ -25,11 +26,7 @@ export default function RecipeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadRecipe();
-  }, [menuName]);
-
-  const loadRecipe = async () => {
+  const loadRecipe = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -40,7 +37,11 @@ export default function RecipeScreen() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [menuName]);
+
+  useEffect(() => {
+    loadRecipe();
+  }, [loadRecipe]);
 
   if (loading) {
     return (
@@ -73,27 +74,32 @@ export default function RecipeScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* 메뉴 이름 + 인분 */}
+      <FadeInView delay={0}>
       <View style={styles.headerSection}>
         <Text style={styles.menuName}>{recipe.menuName}</Text>
         <View style={styles.servingsBadge}>
           <Text style={styles.servingsText}>{recipe.servings}인분</Text>
         </View>
       </View>
+      </FadeInView>
 
       {/* 영양 정보 */}
       {recipe.nutritionInfo && (
+        <FadeInView delay={100}>
         <View style={styles.nutritionCard}>
           <Text style={styles.sectionTitle}>영양 정보 (추정)</Text>
           <View style={styles.nutritionGrid}>
             <NutritionItem label="칼로리" value={`${recipe.nutritionInfo.calories}`} unit="kcal" color={colors.error} />
             <NutritionItem label="단백질" value={`${recipe.nutritionInfo.protein}`} unit="g" color={colors.primary} />
             <NutritionItem label="탄수화물" value={`${recipe.nutritionInfo.carbs}`} unit="g" color={colors.warning} />
-            <NutritionItem label="지방" value={`${recipe.nutritionInfo.fat}`} unit="g" color="#AF52DE" />
+            <NutritionItem label="지방" value={`${recipe.nutritionInfo.fat}`} unit="g" color={colors.purple} />
           </View>
         </View>
+        </FadeInView>
       )}
 
       {/* 재료 */}
+      <FadeInView delay={200}>
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>재료</Text>
         <View style={styles.ingredientCard}>
@@ -108,8 +114,10 @@ export default function RecipeScreen() {
           ))}
         </View>
       </View>
+      </FadeInView>
 
       {/* 조리 순서 */}
+      <FadeInView delay={300}>
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>조리 순서</Text>
         {recipe.steps.map((step, i) => (
@@ -121,9 +129,11 @@ export default function RecipeScreen() {
           </View>
         ))}
       </View>
+      </FadeInView>
 
       {/* 요리 팁 */}
       {recipe.tips && recipe.tips.length > 0 && (
+        <FadeInView delay={400}>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>요리 팁</Text>
           <View style={styles.tipCard}>
@@ -135,6 +145,7 @@ export default function RecipeScreen() {
             ))}
           </View>
         </View>
+        </FadeInView>
       )}
     </ScrollView>
   );
@@ -162,31 +173,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl + 20,
+    padding: spacing.base,
+    paddingBottom: spacing.xxxl,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
   },
   loadingText: {
-    marginTop: spacing.md,
+    marginTop: spacing.base,
     fontSize: fontSize.body,
     color: colors.textHint,
   },
   // 에러
   errorIcon: {
     fontSize: 48,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   errorTitle: {
     fontSize: fontSize.body,
     color: colors.textPrimary,
     textAlign: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   retryButton: {
     backgroundColor: colors.primary,
@@ -195,7 +206,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   retryButtonText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
@@ -204,7 +215,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   menuName: {
     fontSize: fontSize.title1,
@@ -221,7 +232,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   servingsText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.footnote,
     fontWeight: fontWeight.semibold,
   },
@@ -229,12 +240,12 @@ const styles = StyleSheet.create({
   nutritionCard: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
-    marginBottom: spacing.xl,
+    padding: spacing.base,
+    marginBottom: spacing.lg,
   },
   nutritionGrid: {
     flexDirection: 'row',
-    marginTop: spacing.sm + 4,
+    marginTop: spacing.md,
   },
   nutritionItem: {
     flex: 1,
@@ -256,13 +267,13 @@ const styles = StyleSheet.create({
   },
   // 섹션
   section: {
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   sectionTitle: {
     fontSize: fontSize.headline,
     fontWeight: fontWeight.semibold,
     color: colors.textPrimary,
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.md,
   },
   // 재료
   ingredientCard: {
@@ -274,7 +285,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
     paddingVertical: 12,
     minHeight: 44,
   },
@@ -302,7 +313,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
+    padding: spacing.base,
     marginBottom: spacing.sm,
     alignItems: 'flex-start',
   },
@@ -313,11 +324,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: spacing.sm + 4,
+    marginRight: spacing.md,
     marginTop: 2,
   },
   stepNumberText: {
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     fontSize: fontSize.footnote,
     fontWeight: fontWeight.bold,
   },
@@ -329,10 +340,10 @@ const styles = StyleSheet.create({
   },
   // 요리 팁
   tipCard: {
-    backgroundColor: '#FFF8E1',
+    backgroundColor: colors.warningBackground,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
-    gap: spacing.sm + 4,
+    padding: spacing.base,
+    gap: spacing.md,
   },
   tipRow: {
     flexDirection: 'row',

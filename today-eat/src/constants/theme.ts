@@ -16,23 +16,33 @@ export const colors = {
   surface: '#FFFFFF',
   surfaceTertiary: '#E5E5EA',
 
+  // 시맨틱 배경 (카드/알림용)
+  warningBackground: '#FFF8E1',
+  errorBackground: '#FFF0F0',
+  spicyBackground: '#FFF3E0',
+  successBackground: '#E8F5E9',
+
   // 텍스트 색상
   textPrimary: '#1C1C1E',
-  textSecondary: '#3C3C43',
+  textSecondary: 'rgba(60, 60, 67, 0.6)',  // CLAUDE.md 60% opacity
   textHint: '#8E8E93',
+  textOnPrimary: '#FFFFFF',  // 파란/컬러 배경 위 텍스트
 
   // 구분선 / 테두리
   separator: 'rgba(60, 60, 67, 0.18)',
   border: '#E5E5EA',
 } as const;
 
+// 8pt 그리드 기반 간격 시스템
 export const spacing = {
   xs: 4,
   sm: 8,
-  md: 16,
-  lg: 20,
-  xl: 24,
+  md: 12,     // spacing.sm + 4 대체
+  base: 16,   // 기존 md → base로 이동 (화면 좌우 패딩 등)
+  lg: 24,     // 기존 xl → lg로 이동
+  xl: 32,
   xxl: 40,
+  xxxl: 60,   // spacing.xxl + 20 대체
 } as const;
 
 // iOS 타이포그래피 스케일
@@ -70,7 +80,7 @@ export const shadow = {
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
-    ...Platform.select({ android: { elevation: 1 } }),
+    elevation: Platform.OS === 'android' ? 1 : 0,
   },
 } as const;
 
@@ -83,6 +93,6 @@ export const commonStyles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
+    padding: spacing.base,
   },
 });

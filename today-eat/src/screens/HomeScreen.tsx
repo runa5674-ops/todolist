@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
     paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
   },
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.base,
   },
   logoArea: {
     flex: 1,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     fontSize: 56,
-    marginBottom: spacing.md,
+    marginBottom: spacing.base,
   },
   title: {
     fontSize: fontSize.largeTitle,
@@ -132,12 +132,12 @@ const styles = StyleSheet.create({
   },
   cardArea: {
     paddingBottom: spacing.xxl,
-    gap: spacing.sm + 4,
+    gap: spacing.md,
   },
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.card,
-    padding: spacing.md,
+    padding: spacing.base,
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 72,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   cardIcon: {
     fontSize: 32,
-    marginRight: spacing.sm + 4,
+    marginRight: spacing.md,
   },
   cardTextArea: {
     flex: 1,
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   primaryCardTitle: {
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
-    color: '#FFFFFF',
+    color: colors.textOnPrimary,
     marginBottom: 2,
   },
   primaryCardDesc: {
