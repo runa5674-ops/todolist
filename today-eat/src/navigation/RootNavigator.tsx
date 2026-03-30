@@ -12,7 +12,7 @@ import MyPageScreen from '../screens/MyPageScreen';
 import RecipeScreen from '../screens/RecipeScreen';
 import PreferencesScreen from '../screens/PreferencesScreen';
 import HistoryScreen from '../screens/HistoryScreen';
-import { colors, fontSize, fontWeight } from '../constants/theme';
+import { colors, fontSize, fontFamily } from '../constants/theme';
 
 // 타입 정의
 export type RootStackParamList = {
@@ -72,7 +72,7 @@ function MainTabs() {
         },
         tabBarLabelStyle: {
           fontSize: fontSize.caption,
-          fontWeight: fontWeight.regular,
+          fontFamily: fontFamily.rounded,
         },
         // 헤더 스타일
         headerStyle: {
@@ -80,7 +80,7 @@ function MainTabs() {
         },
         headerTintColor: colors.primary,
         headerTitleStyle: {
-          fontWeight: fontWeight.semibold,
+          fontFamily: fontFamily.rounded,
           fontSize: fontSize.body,
           color: colors.textPrimary,
         },
@@ -137,7 +137,7 @@ export default function RootNavigator() {
               headerStyle: { backgroundColor: colors.background },
               headerTintColor: colors.primary,
               headerTitleStyle: {
-                fontWeight: fontWeight.semibold,
+                fontFamily: fontFamily.rounded,
                 fontSize: fontSize.body,
                 color: colors.textPrimary,
               },
@@ -153,7 +153,7 @@ export default function RootNavigator() {
               headerStyle: { backgroundColor: colors.background },
               headerTintColor: colors.primary,
               headerTitleStyle: {
-                fontWeight: fontWeight.semibold,
+                fontFamily: fontFamily.rounded,
                 fontSize: fontSize.body,
                 color: colors.textPrimary,
               },
@@ -169,7 +169,7 @@ export default function RootNavigator() {
               headerStyle: { backgroundColor: colors.background },
               headerTintColor: colors.primary,
               headerTitleStyle: {
-                fontWeight: fontWeight.semibold,
+                fontFamily: fontFamily.rounded,
                 fontSize: fontSize.body,
                 color: colors.textPrimary,
               },

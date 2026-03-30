@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 import type { FoodPreferences, SpicyLevel } from '../types';
 import {
@@ -253,12 +253,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: fontSize.headline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: 4,
   },
   sectionDesc: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginBottom: spacing.md,
   },
@@ -274,6 +275,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     borderWidth: 0.5,
     borderColor: colors.border,
@@ -289,7 +291,7 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.subheadline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   // 칩
   chipContainer: {
@@ -316,15 +318,14 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   chipSelectedText: {
     color: colors.textOnPrimary,
-    fontWeight: fontWeight.semibold,
   },
   chipDangerText: {
     color: colors.textOnPrimary,
-    fontWeight: fontWeight.semibold,
   },
   chipRemovable: {
     backgroundColor: colors.primary,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   chipRemovableText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.subheadline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   // 매운맛
   spicyContainer: {
@@ -365,10 +366,10 @@ const styles = StyleSheet.create({
   },
   spicyLabel: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   spicyLabelSelected: {
-    fontWeight: fontWeight.semibold,
     color: colors.warning,
   },
   // 저장 버튼
@@ -382,6 +383,6 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
 });

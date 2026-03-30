@@ -11,7 +11,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { getHistory, HistoryItem } from '../services/history';
 
@@ -138,12 +138,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: fontSize.title3,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   emptyDesc: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   // 카드
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   },
   menuName: {
     fontSize: fontSize.headline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     flex: 1,
   },
@@ -174,10 +175,11 @@ const styles = StyleSheet.create({
   matchText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.caption,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   description: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     lineHeight: 20,
     marginBottom: spacing.sm,
@@ -189,10 +191,12 @@ const styles = StyleSheet.create({
   },
   cookingTime: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textSecondary,
   },
   date: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
 });

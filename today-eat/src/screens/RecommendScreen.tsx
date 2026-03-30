@@ -12,7 +12,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { subscribeIngredients, FridgeItem } from '../services/fridge';
 import { recommendMenu } from '../services/gemini';
@@ -21,6 +21,7 @@ import type { MenuRecommendation, Difficulty } from '../types';
 import { difficultyLabel } from '../types';
 import FadeInView from '../components/FadeInView';
 import { lightHaptic, successHaptic } from '../utils/haptics';
+import { getErrorMessage } from '../utils/api';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -112,8 +113,7 @@ export default function RecommendScreen() {
     } catch (err: any) {
       clearTimeout(timer1);
       clearTimeout(timer2);
-      const message = err?.message || '추천 중 오류가 발생했습니다.';
-      setError(message);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -325,12 +325,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: fontSize.title3,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   emptyDesc: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     textAlign: 'center',
   },
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: fontSize.headline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   selectAllButton: {
@@ -357,6 +358,7 @@ const styles = StyleSheet.create({
   },
   selectAllText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.primary,
   },
   // 재료 칩
@@ -381,11 +383,11 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   chipTextSelected: {
     color: colors.textOnPrimary,
-    fontWeight: fontWeight.semibold,
   },
   // 추천 버튼
   recommendButton: {
@@ -401,7 +403,7 @@ const styles = StyleSheet.create({
   recommendButtonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   loadingRow: {
     flexDirection: 'row',
@@ -417,6 +419,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: colors.error,
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     textAlign: 'center',
   },
   // 메뉴 카드
@@ -434,7 +437,7 @@ const styles = StyleSheet.create({
   },
   menuName: {
     fontSize: fontSize.headline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     flex: 1,
   },
@@ -447,10 +450,11 @@ const styles = StyleSheet.create({
   matchText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.caption,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   menuDesc: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginBottom: spacing.md,
     lineHeight: 20,
@@ -469,12 +473,13 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: fontSize.caption,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginBottom: 2,
   },
   metaValue: {
     fontSize: fontSize.subheadline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   metaDivider: {
@@ -487,6 +492,7 @@ const styles = StyleSheet.create({
   },
   ingredientLabel: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginBottom: spacing.xs,
   },
@@ -506,11 +512,11 @@ const styles = StyleSheet.create({
   },
   ingredientChipText: {
     fontSize: fontSize.caption,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   ingredientChipTextOwned: {
     color: colors.success,
-    fontWeight: fontWeight.semibold,
   },
   // 레시피 보기 힌트
   recipeHint: {
@@ -524,11 +530,12 @@ const styles = StyleSheet.create({
   },
   recipeHintText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.primary,
-    fontWeight: fontWeight.semibold,
   },
   recipeHintChevron: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.primary,
     marginLeft: 4,
   },

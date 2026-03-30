@@ -1,6 +1,9 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+// Gemini 모델명 (한 곳에서 관리)
+const GEMINI_MODEL = "gemini-2.5-flash";
+
 // Gemini API 키는 functions/.env 파일에서 로드
 function getGeminiKey(): string {
   const key = process.env.GEMINI_API_KEY;
@@ -49,7 +52,7 @@ export const recommendMenu = onCall(
 
     try {
       const genAI = new GoogleGenerativeAI(getGeminiKey());
-      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
       const prompt = buildRecommendPrompt(ingredients, preferences, situation);
       const result = await model.generateContent(prompt);
@@ -104,10 +107,22 @@ export const getRecipe = onCall(
         "메뉴 이름이 필요합니다."
       );
     }
+    if (menuName.length > 100) {
+      throw new HttpsError(
+        "invalid-argument",
+        "메뉴 이름은 100자 이하여야 합니다."
+      );
+    }
+    if (servings !== undefined && (typeof servings !== "number" || servings < 1 || servings > 10)) {
+      throw new HttpsError(
+        "invalid-argument",
+        "인분 수는 1~10 사이여야 합니다."
+      );
+    }
 
     try {
       const genAI = new GoogleGenerativeAI(getGeminiKey());
-      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
       const prompt = buildRecipePrompt(menuName, servings ?? 2);
       const result = await model.generateContent(prompt);

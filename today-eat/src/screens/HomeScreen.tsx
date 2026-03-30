@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { TabParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontWeight, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 
 type Navigation = BottomTabNavigationProp<TabParamList>;
@@ -84,7 +84,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,  // 올 화이트
   },
   header: {
     flexDirection: 'row',
@@ -96,11 +96,12 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   userName: {
     fontSize: fontSize.title3,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   content: {
@@ -117,17 +118,18 @@ const styles = StyleSheet.create({
     marginBottom: spacing.base,
   },
   title: {
-    fontSize: fontSize.largeTitle,
-    fontWeight: fontWeight.bold,
+    fontSize: 36,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
-    letterSpacing: -0.5,
-    lineHeight: 41,
+    letterSpacing: -0.3,
+    lineHeight: 44,
   },
   subtitle: {
-    fontSize: fontSize.body,
+    fontSize: fontSize.callout,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     textAlign: 'center',
-    marginTop: spacing.xs,
+    marginTop: spacing.sm,
     lineHeight: 24,
   },
   cardArea: {
@@ -154,7 +156,7 @@ const styles = StyleSheet.create({
   },
   primaryCardTitle: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textOnPrimary,
     marginBottom: 2,
   },
@@ -164,7 +166,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: 2,
   },

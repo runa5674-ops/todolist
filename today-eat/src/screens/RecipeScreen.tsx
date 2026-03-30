@@ -10,10 +10,11 @@ import {
 import { RouteProp, useRoute, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { getRecipe } from '../services/gemini';
 import type { Recipe } from '../types';
 import FadeInView from '../components/FadeInView';
+import { getErrorMessage } from '../utils/api';
 
 type RecipeRouteProp = RouteProp<RootStackParamList, 'Recipe'>;
 
@@ -33,7 +34,7 @@ export default function RecipeScreen() {
       const result = await getRecipe({ menuName, servings: 2 });
       setRecipe(result);
     } catch (err: any) {
-      setError(err?.message || '레시피를 불러오지 못했습니다.');
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -186,6 +187,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: spacing.base,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   // 에러
@@ -195,6 +197,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.lg,
@@ -208,7 +211,7 @@ const styles = StyleSheet.create({
   retryButtonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   // 헤더
   headerSection: {
@@ -219,7 +222,7 @@ const styles = StyleSheet.create({
   },
   menuName: {
     fontSize: fontSize.title1,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     flex: 1,
     letterSpacing: -0.5,
@@ -234,7 +237,7 @@ const styles = StyleSheet.create({
   servingsText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.footnote,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   // 영양 정보
   nutritionCard: {
@@ -253,15 +256,17 @@ const styles = StyleSheet.create({
   },
   nutritionValue: {
     fontSize: fontSize.title2,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
   },
   nutritionUnit: {
     fontSize: fontSize.caption,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginTop: 1,
   },
   nutritionLabel: {
     fontSize: fontSize.caption,
+    fontFamily: fontFamily.rounded,
     color: colors.textSecondary,
     marginTop: 4,
   },
@@ -271,7 +276,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: fontSize.headline,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
@@ -295,15 +300,18 @@ const styles = StyleSheet.create({
   },
   ingredientName: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     flex: 1,
   },
   ingredientAmount: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   substituteText: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.primary,
     width: '100%',
     marginTop: 4,
@@ -330,11 +338,12 @@ const styles = StyleSheet.create({
   stepNumberText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.footnote,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
   },
   stepText: {
     flex: 1,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     lineHeight: 24,
   },
@@ -357,6 +366,7 @@ const styles = StyleSheet.create({
   tipText: {
     flex: 1,
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     lineHeight: 22,
   },

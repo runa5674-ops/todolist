@@ -1,6 +1,6 @@
 import React, { Component, type ReactNode } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { colors, spacing, fontSize, borderRadius, fontWeight, shadow } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily, shadow } from '../constants/theme';
 
 interface Props {
   children: ReactNode;
@@ -16,6 +16,10 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error('[ErrorBoundary] 에러 발생:', error, info.componentStack);
   }
 
   handleRetry = () => {
@@ -76,12 +80,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize.title3,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   message: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
@@ -103,6 +108,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
 });

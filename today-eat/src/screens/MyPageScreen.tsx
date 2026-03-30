@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -49,6 +49,7 @@ export default function MyPageScreen() {
           style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}
           onPress={() => navigation.navigate('Preferences')}
           accessibilityRole="button"
+          accessibilityLabel="음식 취향 설정으로 이동"
         >
           <Text style={styles.menuIcon}>❤️</Text>
           <Text style={styles.menuLabel}>음식 취향 설정</Text>
@@ -61,6 +62,7 @@ export default function MyPageScreen() {
           style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}
           onPress={() => navigation.navigate('History')}
           accessibilityRole="button"
+          accessibilityLabel="추천 히스토리로 이동"
         >
           <Text style={styles.menuIcon}>📋</Text>
           <Text style={styles.menuLabel}>추천 히스토리</Text>
@@ -73,6 +75,7 @@ export default function MyPageScreen() {
           style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}
           onPress={() => Alert.alert('앱 정보', '오늘 뭐 먹지? v1.0.0\n음식 추천 AI 앱')}
           accessibilityRole="button"
+          accessibilityLabel="앱 정보 보기"
         >
           <Text style={styles.menuIcon}>ℹ️</Text>
           <Text style={styles.menuLabel}>앱 정보</Text>
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     fontSize: fontSize.largeTitle,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     paddingHorizontal: spacing.base,
     paddingTop: spacing.sm,
@@ -132,18 +135,19 @@ const styles = StyleSheet.create({
   avatarText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.title2,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
   },
   profileInfo: {
     flex: 1,
   },
   profileName: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   profileEmail: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginTop: 2,
   },
@@ -168,10 +172,12 @@ const styles = StyleSheet.create({
   menuLabel: {
     flex: 1,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   menuChevron: {
     fontSize: fontSize.title3,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   menuSeparator: {

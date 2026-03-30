@@ -10,7 +10,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
-import { colors, spacing, fontSize, borderRadius, fontWeight } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 import {
   CATEGORIES,
@@ -23,6 +23,7 @@ import {
 import AddIngredientModal from '../components/AddIngredientModal';
 import { FridgeSkeleton } from '../components/SkeletonLoader';
 import { warningHaptic, mediumHaptic } from '../utils/haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 카테고리 Map (성능 최적화 — 컴포넌트 외부에서 1회만 생성)
 const CATEGORY_MAP = new Map(
@@ -73,6 +74,7 @@ function FilterBar({ selectedFilter, onSelect }: {
 
 export default function FridgeScreen() {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<FridgeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
@@ -199,7 +201,7 @@ export default function FridgeScreen() {
       )}
 
       {/* 재료 추가 버튼 (하단 고정) */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + spacing.sm }]}>
         <Pressable
           style={({ pressed }) => [
             styles.addButton,
@@ -250,6 +252,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: borderRadius.pill,
     paddingHorizontal: 12,
+    minHeight: 44,
     paddingVertical: 8,
     gap: 4,
   },
@@ -261,11 +264,11 @@ const styles = StyleSheet.create({
   },
   filterLabel: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   filterLabelSelected: {
     color: colors.textOnPrimary,
-    fontWeight: fontWeight.semibold,
   },
   // 빈 상태
   emptyContainer: {
@@ -280,12 +283,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: fontSize.title3,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   emptyDesc: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   // 재료 목록
@@ -313,11 +317,12 @@ const styles = StyleSheet.create({
   },
   ingredientName: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   ingredientCategory: {
     fontSize: fontSize.footnote,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginTop: 2,
   },
@@ -329,6 +334,7 @@ const styles = StyleSheet.create({
   },
   deleteText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.error,
   },
   // 하단 추가 버튼
@@ -351,6 +357,6 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
 });

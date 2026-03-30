@@ -10,9 +10,10 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { colors, fontSize, spacing, borderRadius, fontWeight } from '../constants/theme';
+import { colors, fontSize, spacing, borderRadius, fontFamily } from '../constants/theme';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -56,8 +57,9 @@ export default function LoginScreen() {
   };
 
   return (
+    <SafeAreaView style={styles.container}>
     <KeyboardAvoidingView
-      style={styles.container}
+      style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.content}>
@@ -137,6 +139,7 @@ export default function LoginScreen() {
         </Pressable>
       </View>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -157,12 +160,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize.largeTitle,
-    fontWeight: fontWeight.bold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     marginTop: spacing.xs,
     marginBottom: spacing.xxl,
@@ -178,6 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     borderWidth: 0.5,
     borderColor: colors.border,
@@ -192,7 +197,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: colors.textOnPrimary,
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
   switchButton: {
     marginTop: spacing.lg,
@@ -201,10 +206,11 @@ const styles = StyleSheet.create({
   },
   switchText: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   switchLink: {
     color: colors.primary,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
   },
 });

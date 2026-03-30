@@ -65,6 +65,11 @@ export const fontWeight = {
   bold: '700' as const,
 };
 
+// 둥근 한국어 폰트 (Jua)
+export const fontFamily = {
+  rounded: 'Dunggeunmiso',  // 학교안심 둥근미소 폰트
+} as const;
+
 export const borderRadius = {
   tag: 6,
   button: 10,
@@ -80,9 +85,9 @@ export const shadow = {
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
-    elevation: Platform.OS === 'android' ? 1 : 0,
+    elevation: 2,
   },
-} as const;
+};
 
 // 공통 스타일
 export const commonStyles = StyleSheet.create({

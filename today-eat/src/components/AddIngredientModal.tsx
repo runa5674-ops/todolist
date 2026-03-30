@@ -11,7 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { colors, fontSize, spacing, borderRadius, fontWeight } from '../constants/theme';
+import { colors, fontSize, spacing, borderRadius, fontFamily } from '../constants/theme';
 import { CATEGORIES, CategoryKey } from '../services/fridge';
 
 interface Props {
@@ -184,16 +184,17 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   cancelText: {
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
   },
   addText: {
     fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.primary,
   },
   inputSection: {
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: fontSize.footnote,
-    fontWeight: fontWeight.semibold,
+    fontFamily: fontFamily.rounded,
     color: colors.textHint,
     textTransform: 'uppercase',
     marginBottom: spacing.sm,
@@ -214,6 +215,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: fontSize.body,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
     borderWidth: 0.5,
     borderColor: colors.border,
@@ -244,10 +246,10 @@ const styles = StyleSheet.create({
   },
   categoryLabel: {
     fontSize: fontSize.subheadline,
+    fontFamily: fontFamily.rounded,
     color: colors.textPrimary,
   },
   categoryLabelSelected: {
     color: colors.textOnPrimary,
-    fontWeight: fontWeight.semibold,
   },
 });
