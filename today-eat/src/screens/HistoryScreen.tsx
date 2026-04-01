@@ -12,12 +12,14 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getHistory, HistoryItem } from '../services/history';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function HistoryScreen() {
+  const { colors: c, isDark } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation<NavigationProp>();
   const [items, setItems] = useState<HistoryItem[]>([]);
@@ -57,51 +59,51 @@ export default function HistoryScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.loadingContainer, { backgroundColor: c.background }]}>
+        <ActivityIndicator size="large" color={c.primary} />
       </View>
     );
   }
 
   if (items.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
+      <View style={[styles.emptyContainer, { backgroundColor: c.background }]}>
         <Text style={styles.emptyIcon}>📋</Text>
-        <Text style={styles.emptyTitle}>추천 히스토리가 없어요</Text>
-        <Text style={styles.emptyDesc}>메뉴 추천을 받으면 여기에 기록됩니다</Text>
+        <Text style={[styles.emptyTitle, { color: c.textPrimary }]}>추천 히스토리가 없어요</Text>
+        <Text style={[styles.emptyDesc, { color: c.textHint }]}>메뉴 추천을 받으면 여기에 기록됩니다</Text>
       </View>
     );
   }
 
   return (
     <FlatList
-      style={styles.container}
+      style={[styles.container, { backgroundColor: c.background }]}
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+        <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={c.primary} />
       }
       renderItem={({ item }) => (
         <Pressable
-          style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [styles.card, { backgroundColor: c.surface }, pressed && { opacity: 0.85 }]}
           onPress={() => navigation.navigate('Recipe', { menuName: item.menuName })}
           accessibilityRole="button"
           accessibilityLabel={`${item.menuName} 레시피 보기`}
         >
           <View style={styles.cardHeader}>
-            <Text style={styles.menuName} numberOfLines={1}>{item.menuName}</Text>
+            <Text style={[styles.menuName, { color: c.textPrimary }]} numberOfLines={1}>{item.menuName}</Text>
             <View style={[
               styles.matchBadge,
-              { backgroundColor: item.matchRate >= 70 ? colors.success : colors.warning },
+              { backgroundColor: item.matchRate >= 70 ? c.success : c.warning },
             ]}>
               <Text style={styles.matchText}>{item.matchRate}%</Text>
             </View>
           </View>
-          <Text style={styles.description} numberOfLines={2}>{item.description}</Text>
+          <Text style={[styles.description, { color: c.textHint }]} numberOfLines={2}>{item.description}</Text>
           <View style={styles.cardFooter}>
-            <Text style={styles.cookingTime}>⏱ {item.cookingTime}분</Text>
-            <Text style={styles.date}>{formatDate(item.createdAt)}</Text>
+            <Text style={[styles.cookingTime, { color: c.textSecondary }]}>⏱ {item.cookingTime}분</Text>
+            <Text style={[styles.date, { color: c.textHint }]}>{formatDate(item.createdAt)}</Text>
           </View>
         </Pressable>
       )}

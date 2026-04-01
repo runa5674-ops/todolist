@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { subscribeIngredients, FridgeItem } from '../services/fridge';
 import { recommendMenu } from '../services/gemini';
@@ -26,6 +27,7 @@ import { getErrorMessage } from '../utils/api';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function RecommendScreen() {
+  const { colors: c, isDark } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
   const [ingredients, setIngredients] = useState<FridgeItem[]>([]);
@@ -131,20 +133,20 @@ export default function RecommendScreen() {
 
   if (loadingIngredients) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.loadingContainer, { backgroundColor: c.background }]}>
+        <ActivityIndicator size="large" color={c.primary} />
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.contentContainer}>
       {/* 재료가 없는 경우 */}
       {ingredients.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>🧊</Text>
-          <Text style={styles.emptyTitle}>냉장고가 비어있어요</Text>
-          <Text style={styles.emptyDesc}>
+          <Text style={[styles.emptyTitle, { color: c.textPrimary }]}>냉장고가 비어있어요</Text>
+          <Text style={[styles.emptyDesc, { color: c.textHint }]}>
             먼저 냉장고 탭에서 재료를 추가해주세요
           </Text>
         </View>
@@ -153,13 +155,13 @@ export default function RecommendScreen() {
           {/* 재료 선택 영역 */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>재료 선택</Text>
+              <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>재료 선택</Text>
               <Pressable
                 onPress={toggleAll}
                 style={({ pressed }) => [styles.selectAllButton, pressed && { opacity: 0.6 }]}
                 accessibilityRole="button"
               >
-                <Text style={styles.selectAllText}>
+                <Text style={[styles.selectAllText, { color: c.primary }]}>
                   {selectedIds.size === ingredients.length ? '전체 해제' : '전체 선택'}
                 </Text>
               </Pressable>
@@ -170,13 +172,13 @@ export default function RecommendScreen() {
                 return (
                   <Pressable
                     key={item.id}
-                    style={[styles.chip, isSelected && styles.chipSelected]}
+                    style={[styles.chip, { backgroundColor: c.surface, borderColor: c.border }, isSelected && styles.chipSelected]}
                     onPress={() => toggleSelect(item.id)}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isSelected }}
                     accessibilityLabel={item.name}
                   >
-                    <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+                    <Text style={[styles.chipText, { color: c.textPrimary }, isSelected && styles.chipTextSelected]}>
                       {item.name}
                     </Text>
                   </Pressable>
@@ -211,67 +213,68 @@ export default function RecommendScreen() {
 
           {/* 에러 메시지 */}
           {error && (
-            <View style={styles.errorCard}>
-              <Text style={styles.errorText}>{error}</Text>
+            <View style={[styles.errorCard, { backgroundColor: c.errorBackground }]}>
+              <Text style={[styles.errorText, { color: c.error }]}>{error}</Text>
             </View>
           )}
 
           {/* 추천 결과 */}
           {recommendations.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>추천 메뉴</Text>
+              <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>추천 메뉴</Text>
               {recommendations.map((menu, index) => (
                 <FadeInView key={menu.name} delay={index * 150}>
                 <Pressable
-                  style={({ pressed }) => [styles.menuCard, pressed && { opacity: 0.85 }]}
+                  style={({ pressed }) => [styles.menuCard, { backgroundColor: c.surface }, pressed && { opacity: 0.85 }]}
                   onPress={() => navigation.navigate('Recipe', { menuName: menu.name })}
                   accessibilityRole="button"
                   accessibilityLabel={`${menu.name} 레시피 보기`}
                 >
                   <View style={styles.menuHeader}>
-                    <Text style={styles.menuName}>{menu.name}</Text>
+                    <Text style={[styles.menuName, { color: c.textPrimary }]}>{menu.name}</Text>
                     <View style={[
                       styles.matchBadge,
-                      { backgroundColor: menu.matchRate >= 70 ? colors.success : colors.warning },
+                      { backgroundColor: menu.matchRate >= 70 ? c.success : c.warning },
                     ]}>
                       <Text style={styles.matchText}>{menu.matchRate}%</Text>
                     </View>
                   </View>
-                  <Text style={styles.menuDesc}>{menu.description}</Text>
+                  <Text style={[styles.menuDesc, { color: c.textHint }]}>{menu.description}</Text>
 
-                  <View style={styles.menuMeta}>
+                  <View style={[styles.menuMeta, { backgroundColor: c.background }]}>
                     <View style={styles.metaItem}>
-                      <Text style={styles.metaLabel}>난이도</Text>
+                      <Text style={[styles.metaLabel, { color: c.textHint }]}>난이도</Text>
                       <Text style={[styles.metaValue, { color: getDifficultyColor(menu.difficulty) }]}>
                         {difficultyLabel[menu.difficulty as Difficulty] || menu.difficulty}
                       </Text>
                     </View>
-                    <View style={styles.metaDivider} />
+                    <View style={[styles.metaDivider, { backgroundColor: c.border }]} />
                     <View style={styles.metaItem}>
-                      <Text style={styles.metaLabel}>소요시간</Text>
-                      <Text style={styles.metaValue}>{menu.cookingTime}분</Text>
+                      <Text style={[styles.metaLabel, { color: c.textHint }]}>소요시간</Text>
+                      <Text style={[styles.metaValue, { color: c.textPrimary }]}>{menu.cookingTime}분</Text>
                     </View>
-                    <View style={styles.metaDivider} />
+                    <View style={[styles.metaDivider, { backgroundColor: c.border }]} />
                     <View style={styles.metaItem}>
-                      <Text style={styles.metaLabel}>재료 매칭</Text>
-                      <Text style={styles.metaValue}>{menu.matchRate}%</Text>
+                      <Text style={[styles.metaLabel, { color: c.textHint }]}>재료 매칭</Text>
+                      <Text style={[styles.metaValue, { color: c.textPrimary }]}>{menu.matchRate}%</Text>
                     </View>
                   </View>
 
                   {/* 필요 재료 */}
                   <View style={styles.ingredientList}>
-                    <Text style={styles.ingredientLabel}>필요 재료:</Text>
+                    <Text style={[styles.ingredientLabel, { color: c.textHint }]}>필요 재료:</Text>
                     <View style={styles.ingredientChips}>
                       {menu.ingredients.map((ing, i) => {
                         const isOwned = selectedNamesSet.has(ing);
                         return (
                           <View
                             key={i}
-                            style={[styles.ingredientChip, isOwned && styles.ingredientChipOwned]}
+                            style={[styles.ingredientChip, { backgroundColor: c.background }, isOwned && { backgroundColor: c.successBackground }]}
                           >
                             <Text style={[
                               styles.ingredientChipText,
-                              isOwned && styles.ingredientChipTextOwned,
+                              { color: c.textHint },
+                              isOwned && { color: c.success },
                             ]}>
                               {isOwned ? '✓ ' : ''}{ing}
                             </Text>
@@ -282,9 +285,9 @@ export default function RecommendScreen() {
                   </View>
 
                   {/* 레시피 보기 안내 */}
-                  <View style={styles.recipeHint}>
-                    <Text style={styles.recipeHintText}>탭하여 레시피 보기</Text>
-                    <Text style={styles.recipeHintChevron}>›</Text>
+                  <View style={[styles.recipeHint, { borderTopColor: c.border }]}>
+                    <Text style={[styles.recipeHintText, { color: c.primary }]}>탭하여 레시피 보기</Text>
+                    <Text style={[styles.recipeHintChevron, { color: c.primary }]}>›</Text>
                   </View>
                 </Pressable>
                 </FadeInView>

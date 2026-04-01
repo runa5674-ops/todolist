@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import type { FoodPreferences, SpicyLevel } from '../types';
 import {
@@ -25,6 +26,7 @@ import {
 const SPICY_LABELS = ['안 매움', '조금', '보통', '매움', '아주 매움'];
 
 export default function PreferencesScreen() {
+  const { colors: c, isDark } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
@@ -90,23 +92,23 @@ export default function PreferencesScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.loadingContainer, { backgroundColor: c.background }]}>
+        <ActivityIndicator size="large" color={c.primary} />
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
       {/* 선호 음식 */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>선호 음식</Text>
-        <Text style={styles.sectionDesc}>좋아하는 음식을 추가하면 추천에 반영됩니다</Text>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>선호 음식</Text>
+        <Text style={[styles.sectionDesc, { color: c.textHint }]}>좋아하는 음식을 추가하면 추천에 반영됩니다</Text>
         <View style={styles.inputRow}>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: c.surface, color: c.textPrimary, borderColor: c.border }]}
             placeholder="예: 김치찌개, 파스타"
-            placeholderTextColor={colors.textHint}
+            placeholderTextColor={c.textHint}
             value={favoriteInput}
             onChangeText={setFavoriteInput}
             returnKeyType="done"
@@ -140,20 +142,20 @@ export default function PreferencesScreen() {
 
       {/* 알레르기 */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>알레르기</Text>
-        <Text style={styles.sectionDesc}>해당하는 항목을 선택하면 추천에서 제외됩니다</Text>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>알레르기</Text>
+        <Text style={[styles.sectionDesc, { color: c.textHint }]}>해당하는 항목을 선택하면 추천에서 제외됩니다</Text>
         <View style={styles.chipContainer}>
           {ALLERGY_OPTIONS.map((item) => {
             const isSelected = preferences.allergies.includes(item);
             return (
               <Pressable
                 key={item}
-                style={[styles.chip, isSelected && styles.chipDanger]}
+                style={[styles.chip, { backgroundColor: c.surface, borderColor: c.border }, isSelected && styles.chipDanger]}
                 onPress={() => toggleItem('allergies', item)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isSelected }}
               >
-                <Text style={[styles.chipText, isSelected && styles.chipDangerText]}>
+                <Text style={[styles.chipText, { color: c.textPrimary }, isSelected && styles.chipDangerText]}>
                   {item}
                 </Text>
               </Pressable>
@@ -164,19 +166,19 @@ export default function PreferencesScreen() {
 
       {/* 식이 제한 */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>식이 제한</Text>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>식이 제한</Text>
         <View style={styles.chipContainer}>
           {DIET_OPTIONS.map((item) => {
             const isSelected = preferences.dietaryRestrictions.includes(item);
             return (
               <Pressable
                 key={item}
-                style={[styles.chip, isSelected && styles.chipSelected]}
+                style={[styles.chip, { backgroundColor: c.surface, borderColor: c.border }, isSelected && styles.chipSelected]}
                 onPress={() => toggleItem('dietaryRestrictions', item)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isSelected }}
               >
-                <Text style={[styles.chipText, isSelected && styles.chipSelectedText]}>
+                <Text style={[styles.chipText, { color: c.textPrimary }, isSelected && styles.chipSelectedText]}>
                   {item}
                 </Text>
               </Pressable>
@@ -187,14 +189,14 @@ export default function PreferencesScreen() {
 
       {/* 매운맛 레벨 */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>매운맛 선호도</Text>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>매운맛 선호도</Text>
         <View style={styles.spicyContainer}>
           {([1, 2, 3, 4, 5] as SpicyLevel[]).map((level) => {
             const isSelected = preferences.spicyLevel === level;
             return (
               <Pressable
                 key={level}
-                style={[styles.spicyButton, isSelected && styles.spicyButtonSelected]}
+                style={[styles.spicyButton, { backgroundColor: c.surface }, isSelected && { backgroundColor: c.spicyBackground, borderWidth: 0.5, borderColor: c.warning }]}
                 onPress={() => setPreferences((prev) => ({ ...prev, spicyLevel: level }))}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}
@@ -203,7 +205,7 @@ export default function PreferencesScreen() {
                 <Text style={[styles.spicyEmoji, isSelected && styles.spicyEmojiSelected]}>
                   {'🌶️'.repeat(level)}
                 </Text>
-                <Text style={[styles.spicyLabel, isSelected && styles.spicyLabelSelected]}>
+                <Text style={[styles.spicyLabel, { color: c.textPrimary }, isSelected && { color: c.warning }]}>
                   {SPICY_LABELS[level - 1]}
                 </Text>
               </Pressable>

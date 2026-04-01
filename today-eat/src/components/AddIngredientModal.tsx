@@ -12,6 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { colors, fontSize, spacing, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { CATEGORIES, CategoryKey } from '../services/fridge';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export default function AddIngredientModal({ visible, onClose, onAdd, initialCategory }: Props) {
+  const { colors: c, isDark } = useTheme();
   const [name, setName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>(initialCategory ?? 'vegetable');
   const [adding, setAdding] = useState(false);
@@ -68,9 +70,9 @@ export default function AddIngredientModal({ visible, onClose, onAdd, initialCat
         style={styles.overlay}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: c.surface }]}>
           {/* 핸들바 */}
-          <View style={styles.handle} />
+          <View style={[styles.handle, { backgroundColor: c.border }]} />
 
           {/* 헤더 */}
           <View style={styles.header}>
@@ -80,26 +82,26 @@ export default function AddIngredientModal({ visible, onClose, onAdd, initialCat
               accessibilityRole="button"
               accessibilityLabel="닫기"
             >
-              <Text style={styles.cancelText}>취소</Text>
+              <Text style={[styles.cancelText, { color: c.textHint }]}>취소</Text>
             </Pressable>
-            <Text style={styles.headerTitle}>재료 추가</Text>
+            <Text style={[styles.headerTitle, { color: c.textPrimary }]}>재료 추가</Text>
             <Pressable
               onPress={handleAdd}
               style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
               accessibilityRole="button"
               accessibilityLabel="추가"
             >
-              <Text style={styles.addText}>추가</Text>
+              <Text style={[styles.addText, { color: c.primary }]}>추가</Text>
             </Pressable>
           </View>
 
           {/* 재료 이름 입력 */}
           <View style={styles.inputSection}>
-            <Text style={styles.label}>재료 이름</Text>
+            <Text style={[styles.label, { color: c.textHint }]}>재료 이름</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: c.background, color: c.textPrimary, borderColor: c.border }]}
               placeholder="예: 양파, 계란, 고추장"
-              placeholderTextColor={colors.textHint}
+              placeholderTextColor={c.textHint}
               value={name}
               onChangeText={setName}
               autoFocus
@@ -111,7 +113,7 @@ export default function AddIngredientModal({ visible, onClose, onAdd, initialCat
 
           {/* 카테고리 선택 */}
           <View style={styles.categorySection}>
-            <Text style={styles.label}>카테고리</Text>
+            <Text style={[styles.label, { color: c.textHint }]}>카테고리</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -124,6 +126,7 @@ export default function AddIngredientModal({ visible, onClose, onAdd, initialCat
                     key={cat.key}
                     style={[
                       styles.categoryChip,
+                      { backgroundColor: c.background },
                       isSelected && styles.categoryChipSelected,
                     ]}
                     onPress={() => setSelectedCategory(cat.key)}
@@ -134,6 +137,7 @@ export default function AddIngredientModal({ visible, onClose, onAdd, initialCat
                     <Text style={styles.categoryIcon}>{cat.icon}</Text>
                     <Text style={[
                       styles.categoryLabel,
+                      { color: c.textPrimary },
                       isSelected && styles.categoryLabelSelected,
                     ]}>
                       {cat.label}

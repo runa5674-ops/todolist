@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { TabParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontWeight, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 
 type Navigation = BottomTabNavigationProp<TabParamList>;
@@ -12,15 +13,16 @@ type Navigation = BottomTabNavigationProp<TabParamList>;
 export default function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { user } = useAuth();
+  const { colors: c, isDark } = useTheme();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: c.surface }]}>
       {/* 상단 헤더 */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>안녕하세요,</Text>
-          <Text style={styles.userName} numberOfLines={1}>
-            {user?.email?.split('@')[0]}님
+          <Text style={[styles.greeting, { color: c.textHint }]}>안녕하세요,</Text>
+          <Text style={[styles.userName, { color: c.textPrimary }]} numberOfLines={1}>
+            {user?.displayName || user?.email?.split('@')[0]}님
           </Text>
         </View>
       </View>
@@ -29,10 +31,10 @@ export default function HomeScreen() {
         {/* 로고 영역 */}
         <View style={styles.logoArea}>
           <Text style={styles.logo}>🍽️</Text>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text style={[styles.title, { color: c.textPrimary }]} accessibilityRole="header">
             오늘 뭐 먹지?
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: c.textHint }]}>
             재료를 입력하고 AI 추천을 받아보세요
           </Text>
         </View>
@@ -43,6 +45,7 @@ export default function HomeScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.card,
+              { backgroundColor: c.surface },
               styles.primaryCard,
               pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
             ]}
@@ -62,6 +65,7 @@ export default function HomeScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.card,
+              { backgroundColor: c.surface },
               pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
             ]}
             onPress={() => navigation.navigate('Fridge')}
@@ -70,10 +74,10 @@ export default function HomeScreen() {
           >
             <Text style={styles.cardIcon}>🧊</Text>
             <View style={styles.cardTextArea}>
-              <Text style={styles.cardTitle}>내 냉장고</Text>
-              <Text style={styles.cardDesc}>보유 재료를 관리해보세요</Text>
+              <Text style={[styles.cardTitle, { color: c.textPrimary }]}>내 냉장고</Text>
+              <Text style={[styles.cardDesc, { color: c.textHint }]}>보유 재료를 관리해보세요</Text>
             </View>
-            <Text style={styles.secondaryChevron}>›</Text>
+            <Text style={[styles.secondaryChevron, { color: c.textHint }]}>›</Text>
           </Pressable>
         </View>
       </View>

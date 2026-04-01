@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import {
   CATEGORIES,
@@ -43,6 +44,7 @@ function FilterBar({ selectedFilter, onSelect }: {
   selectedFilter: CategoryKey | 'all';
   onSelect: (key: CategoryKey | 'all') => void;
 }) {
+  const { colors: c } = useTheme();
   return (
     <ScrollView
       horizontal
@@ -55,14 +57,14 @@ function FilterBar({ selectedFilter, onSelect }: {
         return (
           <Pressable
             key={cat.key}
-            style={[styles.filterChip, isSelected && styles.filterChipSelected]}
+            style={[styles.filterChip, { backgroundColor: c.surface }, isSelected && styles.filterChipSelected]}
             onPress={() => onSelect(cat.key)}
             accessibilityRole="button"
             accessibilityLabel={`${cat.label} 필터`}
             accessibilityState={{ selected: isSelected }}
           >
             <Text style={styles.filterIcon}>{cat.icon}</Text>
-            <Text style={[styles.filterLabel, isSelected && styles.filterLabelSelected]}>
+            <Text style={[styles.filterLabel, { color: c.textPrimary }, isSelected && styles.filterLabelSelected]}>
               {cat.label}
             </Text>
           </Pressable>
@@ -73,6 +75,7 @@ function FilterBar({ selectedFilter, onSelect }: {
 }
 
 export default function FridgeScreen() {
+  const { colors: c, isDark } = useTheme();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<FridgeItem[]>([]);
@@ -148,14 +151,14 @@ export default function FridgeScreen() {
 
   if (loading) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: c.background }]}>
         <FridgeSkeleton />
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: c.background }]}>
       {/* 카테고리 필터 */}
       <FilterBar selectedFilter={selectedFilter} onSelect={setSelectedFilter} />
 
@@ -163,10 +166,10 @@ export default function FridgeScreen() {
       {filteredItems.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>🧊</Text>
-          <Text style={styles.emptyTitle}>
+          <Text style={[styles.emptyTitle, { color: c.textPrimary }]}>
             {selectedFilter === 'all' ? '냉장고가 비어있어요' : `${getCategoryLabel(selectedFilter)} 재료가 없어요`}
           </Text>
-          <Text style={styles.emptyDesc}>
+          <Text style={[styles.emptyDesc, { color: c.textHint }]}>
             아래 버튼을 눌러 재료를 추가해보세요
           </Text>
         </View>
@@ -176,12 +179,12 @@ export default function FridgeScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => (
-            <View style={styles.ingredientCard}>
+            <View style={[styles.ingredientCard, { backgroundColor: c.surface }]}>
               <View style={styles.ingredientRow}>
                 <Text style={styles.ingredientIcon}>{getCategoryIcon(item.category)}</Text>
                 <View style={styles.ingredientInfo}>
-                  <Text style={styles.ingredientName}>{item.name}</Text>
-                  <Text style={styles.ingredientCategory}>{getCategoryLabel(item.category)}</Text>
+                  <Text style={[styles.ingredientName, { color: c.textPrimary }]}>{item.name}</Text>
+                  <Text style={[styles.ingredientCategory, { color: c.textHint }]}>{getCategoryLabel(item.category)}</Text>
                 </View>
                 <Pressable
                   onPress={() => handleDelete(item)}
@@ -192,7 +195,7 @@ export default function FridgeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${item.name} 삭제`}
                 >
-                  <Text style={styles.deleteText}>삭제</Text>
+                  <Text style={[styles.deleteText, { color: c.error }]}>삭제</Text>
                 </Pressable>
               </View>
             </View>
@@ -201,7 +204,7 @@ export default function FridgeScreen() {
       )}
 
       {/* 재료 추가 버튼 (하단 고정) */}
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + spacing.sm, backgroundColor: c.background }]}>
         <Pressable
           style={({ pressed }) => [
             styles.addButton,

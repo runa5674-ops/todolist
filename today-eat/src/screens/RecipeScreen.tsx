@@ -11,6 +11,7 @@ import { RouteProp, useRoute, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { getRecipe } from '../services/gemini';
 import type { Recipe } from '../types';
 import FadeInView from '../components/FadeInView';
@@ -19,6 +20,7 @@ import { getErrorMessage } from '../utils/api';
 type RecipeRouteProp = RouteProp<RootStackParamList, 'Recipe'>;
 
 export default function RecipeScreen() {
+  const { colors: c, isDark } = useTheme();
   const route = useRoute<RecipeRouteProp>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { menuName } = route.params;
@@ -46,18 +48,18 @@ export default function RecipeScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>레시피를 준비하고 있어요...</Text>
+      <View style={[styles.loadingContainer, { backgroundColor: c.background }]}>
+        <ActivityIndicator size="large" color={c.primary} />
+        <Text style={[styles.loadingText, { color: c.textHint }]}>레시피를 준비하고 있어요...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, { backgroundColor: c.background }]}>
         <Text style={styles.errorIcon}>😥</Text>
-        <Text style={styles.errorTitle}>{error}</Text>
+        <Text style={[styles.errorTitle, { color: c.textPrimary }]}>{error}</Text>
         <Pressable
           style={({ pressed }) => [styles.retryButton, pressed && { opacity: 0.85 }]}
           onPress={loadRecipe}
@@ -73,11 +75,11 @@ export default function RecipeScreen() {
   if (!recipe) return null;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
       {/* 메뉴 이름 + 인분 */}
       <FadeInView delay={0}>
       <View style={styles.headerSection}>
-        <Text style={styles.menuName}>{recipe.menuName}</Text>
+        <Text style={[styles.menuName, { color: c.textPrimary }]}>{recipe.menuName}</Text>
         <View style={styles.servingsBadge}>
           <Text style={styles.servingsText}>{recipe.servings}인분</Text>
         </View>
@@ -87,13 +89,13 @@ export default function RecipeScreen() {
       {/* 영양 정보 */}
       {recipe.nutritionInfo && (
         <FadeInView delay={100}>
-        <View style={styles.nutritionCard}>
-          <Text style={styles.sectionTitle}>영양 정보 (추정)</Text>
+        <View style={[styles.nutritionCard, { backgroundColor: c.surface }]}>
+          <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>영양 정보 (추정)</Text>
           <View style={styles.nutritionGrid}>
-            <NutritionItem label="칼로리" value={`${recipe.nutritionInfo.calories}`} unit="kcal" color={colors.error} />
-            <NutritionItem label="단백질" value={`${recipe.nutritionInfo.protein}`} unit="g" color={colors.primary} />
-            <NutritionItem label="탄수화물" value={`${recipe.nutritionInfo.carbs}`} unit="g" color={colors.warning} />
-            <NutritionItem label="지방" value={`${recipe.nutritionInfo.fat}`} unit="g" color={colors.purple} />
+            <NutritionItem label="칼로리" value={`${recipe.nutritionInfo.calories}`} unit="kcal" color={c.error} />
+            <NutritionItem label="단백질" value={`${recipe.nutritionInfo.protein}`} unit="g" color={c.primary} />
+            <NutritionItem label="탄수화물" value={`${recipe.nutritionInfo.carbs}`} unit="g" color={c.warning} />
+            <NutritionItem label="지방" value={`${recipe.nutritionInfo.fat}`} unit="g" color={c.purple} />
           </View>
         </View>
         </FadeInView>
@@ -102,14 +104,14 @@ export default function RecipeScreen() {
       {/* 재료 */}
       <FadeInView delay={200}>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>재료</Text>
-        <View style={styles.ingredientCard}>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>재료</Text>
+        <View style={[styles.ingredientCard, { backgroundColor: c.surface }]}>
           {recipe.ingredients.map((ing, i) => (
-            <View key={i} style={[styles.ingredientRow, i < recipe.ingredients.length - 1 && styles.ingredientRowBorder]}>
-              <Text style={styles.ingredientName}>{ing.name}</Text>
-              <Text style={styles.ingredientAmount}>{ing.amount}</Text>
+            <View key={i} style={[styles.ingredientRow, i < recipe.ingredients.length - 1 && [styles.ingredientRowBorder, { borderBottomColor: c.border }]]}>
+              <Text style={[styles.ingredientName, { color: c.textPrimary }]}>{ing.name}</Text>
+              <Text style={[styles.ingredientAmount, { color: c.textHint }]}>{ing.amount}</Text>
               {ing.substitute && (
-                <Text style={styles.substituteText}>대체: {ing.substitute}</Text>
+                <Text style={[styles.substituteText, { color: c.primary }]}>대체: {ing.substitute}</Text>
               )}
             </View>
           ))}
@@ -120,13 +122,13 @@ export default function RecipeScreen() {
       {/* 조리 순서 */}
       <FadeInView delay={300}>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>조리 순서</Text>
+        <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>조리 순서</Text>
         {recipe.steps.map((step, i) => (
-          <View key={i} style={styles.stepCard}>
+          <View key={i} style={[styles.stepCard, { backgroundColor: c.surface }]}>
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>{i + 1}</Text>
             </View>
-            <Text style={styles.stepText}>{step}</Text>
+            <Text style={[styles.stepText, { color: c.textPrimary }]}>{step}</Text>
           </View>
         ))}
       </View>
@@ -136,12 +138,12 @@ export default function RecipeScreen() {
       {recipe.tips && recipe.tips.length > 0 && (
         <FadeInView delay={400}>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>요리 팁</Text>
-          <View style={styles.tipCard}>
+          <Text style={[styles.sectionTitle, { color: c.textPrimary }]}>요리 팁</Text>
+          <View style={[styles.tipCard, { backgroundColor: c.warningBackground }]}>
             {recipe.tips.map((tip, i) => (
               <View key={i} style={styles.tipRow}>
                 <Text style={styles.tipIcon}>💡</Text>
-                <Text style={styles.tipText}>{tip}</Text>
+                <Text style={[styles.tipText, { color: c.textPrimary }]}>{tip}</Text>
               </View>
             ))}
           </View>
@@ -159,11 +161,12 @@ function NutritionItem({ label, value, unit, color }: {
   unit: string;
   color: string;
 }) {
+  const { colors: c } = useTheme();
   return (
     <View style={styles.nutritionItem} accessible accessibilityLabel={`${label} ${value}${unit}`}>
       <Text style={[styles.nutritionValue, { color }]}>{value}</Text>
-      <Text style={styles.nutritionUnit}>{unit}</Text>
-      <Text style={styles.nutritionLabel}>{label}</Text>
+      <Text style={[styles.nutritionUnit, { color: c.textHint }]}>{unit}</Text>
+      <Text style={[styles.nutritionLabel, { color: c.textSecondary }]}>{label}</Text>
     </View>
   );
 }

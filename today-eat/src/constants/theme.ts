@@ -1,37 +1,70 @@
 import { Platform, StyleSheet } from 'react-native';
 
 // iOS Human Interface Guidelines 기반 색상 시스템
-export const colors = {
-  // 주요 액센트 컬러
+
+// 밝은 모드 색상
+export const lightColors = {
   primary: '#007AFF',
-  primaryDark: '#0A84FF',        // 다크 모드용
+  primaryDark: '#0A84FF',
   success: '#34C759',
   warning: '#FF9500',
   error: '#FF3B30',
   purple: '#AF52DE',
   teal: '#5AC8FA',
 
-  // 배경색 (밝은 모드)
   background: '#F2F2F7',
   surface: '#FFFFFF',
   surfaceTertiary: '#E5E5EA',
 
-  // 시맨틱 배경 (카드/알림용)
   warningBackground: '#FFF8E1',
   errorBackground: '#FFF0F0',
   spicyBackground: '#FFF3E0',
   successBackground: '#E8F5E9',
 
-  // 텍스트 색상
   textPrimary: '#1C1C1E',
-  textSecondary: 'rgba(60, 60, 67, 0.6)',  // CLAUDE.md 60% opacity
+  textSecondary: 'rgba(60, 60, 67, 0.6)',
   textHint: '#8E8E93',
-  textOnPrimary: '#FFFFFF',  // 파란/컬러 배경 위 텍스트
+  textOnPrimary: '#FFFFFF',
 
-  // 구분선 / 테두리
   separator: 'rgba(60, 60, 67, 0.18)',
   border: '#E5E5EA',
 } as const;
+
+// 다크 모드 색상
+export const darkColors = {
+  primary: '#0A84FF',
+  primaryDark: '#0A84FF',
+  success: '#30D158',
+  warning: '#FF9F0A',
+  error: '#FF453A',
+  purple: '#BF5AF2',
+  teal: '#64D2FF',
+
+  background: '#000000',
+  surface: '#1C1C1E',
+  surfaceTertiary: '#3A3A3C',
+
+  warningBackground: '#3A2F00',
+  errorBackground: '#3A1010',
+  spicyBackground: '#3A2500',
+  successBackground: '#0A3A0A',
+
+  textPrimary: '#FFFFFF',
+  textSecondary: 'rgba(235, 235, 245, 0.6)',
+  textHint: '#8E8E93',
+  textOnPrimary: '#FFFFFF',
+
+  separator: 'rgba(255, 255, 255, 0.1)',
+  border: '#38383A',
+} as const;
+
+// 컬러 타입 (두 모드 공통 — 리터럴 타입 대신 string 기반)
+export type ThemeColors = {
+  [K in keyof typeof lightColors]: string;
+};
+
+// 기본 내보내기 (밝은 모드 — 하위 호환)
+export const colors = lightColors;
 
 // 8pt 그리드 기반 간격 시스템
 export const spacing = {
