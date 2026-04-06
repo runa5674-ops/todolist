@@ -23,7 +23,7 @@ interface Props {
 }
 
 export default function AddIngredientModal({ visible, onClose, onAdd, initialCategory }: Props) {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const [name, setName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>(initialCategory ?? 'vegetable');
   const [adding, setAdding] = useState(false);

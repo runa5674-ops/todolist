@@ -7,6 +7,7 @@ import {
   Pressable,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,7 +20,7 @@ import { getHistory, HistoryItem } from '../services/history';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function HistoryScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation<NavigationProp>();
   const [items, setItems] = useState<HistoryItem[]>([]);
@@ -30,7 +31,9 @@ export default function HistoryScreen() {
     if (!user) return;
     getHistory(user.uid)
       .then(setItems)
-      .catch(() => {})
+      .catch(() => {
+        Alert.alert('오류', '히스토리를 불러오지 못했습니다.');
+      })
       .finally(() => {
         setLoading(false);
         setRefreshing(false);

@@ -26,7 +26,7 @@ import {
 const SPICY_LABELS = ['안 매움', '조금', '보통', '매움', '아주 매움'];
 
 export default function PreferencesScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,9 @@ export default function PreferencesScreen() {
     if (!user) return;
     getPreferences(user.uid)
       .then(setPreferences)
-      .catch(() => {})
+      .catch(() => {
+        Alert.alert('오류', '취향 정보를 불러오지 못했습니다.');
+      })
       .finally(() => setLoading(false));
   }, [user]);
 
@@ -50,7 +52,7 @@ export default function PreferencesScreen() {
     try {
       await savePreferences(user.uid, preferences);
       const msg = '취향이 저장되었습니다.';
-      Platform.OS === 'web' ? window.alert(msg) : Alert.alert('완료', msg);
+      Platform.OS === 'web' ? (globalThis as any).alert?.(msg) : Alert.alert('완료', msg);
       navigation.goBack();
     } catch {
       Alert.alert('오류', '저장에 실패했습니다.');

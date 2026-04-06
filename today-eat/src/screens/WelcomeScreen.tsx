@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Alert, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -42,37 +42,41 @@ export default function WelcomeScreen() {
 
       {/* 버튼 영역 */}
       <View style={styles.buttonArea}>
-        {/* Google 로그인 */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.googleButton,
-            { backgroundColor: c.surface, borderColor: c.border },
-            pressed && { opacity: 0.85 },
-            googleLoading && { opacity: 0.6 },
-          ]}
-          onPress={handleGoogleLogin}
-          disabled={googleLoading}
-          accessibilityRole="button"
-          accessibilityLabel="Google 계정으로 로그인"
-        >
-          {googleLoading ? (
-            <ActivityIndicator size="small" color={c.textPrimary} />
-          ) : (
-            <>
-              <GoogleLogo size={20} />
-              <Text style={[styles.googleButtonText, { color: c.textPrimary }]}>
-                Google로 계속하기
-              </Text>
-            </>
-          )}
-        </Pressable>
+        {/* Google 로그인 (웹에서만 표시) */}
+        {Platform.OS === 'web' && (
+          <>
+            <Pressable
+              style={({ pressed }) => [
+                styles.googleButton,
+                { backgroundColor: c.surface, borderColor: c.border },
+                pressed && { opacity: 0.85 },
+                googleLoading && { opacity: 0.6 },
+              ]}
+              onPress={handleGoogleLogin}
+              disabled={googleLoading}
+              accessibilityRole="button"
+              accessibilityLabel="Google 계정으로 로그인"
+            >
+              {googleLoading ? (
+                <ActivityIndicator size="small" color={c.textPrimary} />
+              ) : (
+                <>
+                  <GoogleLogo size={20} />
+                  <Text style={[styles.googleButtonText, { color: c.textPrimary }]}>
+                    Google로 계속하기
+                  </Text>
+                </>
+              )}
+            </Pressable>
 
-        {/* 구분선 */}
-        <View style={styles.dividerRow}>
-          <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
-          <Text style={[styles.dividerText, { color: c.textHint }]}>또는</Text>
-          <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
-        </View>
+            {/* 구분선 */}
+            <View style={styles.dividerRow}>
+              <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
+              <Text style={[styles.dividerText, { color: c.textHint }]}>또는</Text>
+              <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
+            </View>
+          </>
+        )}
 
         {/* 이메일 회원가입 */}
         <Pressable

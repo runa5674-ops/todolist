@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { TabParamList } from '../navigation/RootNavigator';
-import { colors, spacing, fontSize, borderRadius, fontWeight, fontFamily } from '../constants/theme';
+import { colors, spacing, fontSize, borderRadius, fontFamily } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import FridgeIcon from '../components/FridgeIcon';

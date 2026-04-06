@@ -14,7 +14,7 @@ import { useAuth } from '../contexts/AuthContext';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function MyPageScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuth();
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
@@ -50,7 +50,7 @@ export default function MyPageScreen() {
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
-      if (window.confirm('정말 로그아웃 하시겠어요?')) {
+      if ((globalThis as any).confirm?.('정말 로그아웃 하시겠어요?')) {
         logout();
       }
     } else {

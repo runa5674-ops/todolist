@@ -27,7 +27,7 @@ import { getErrorMessage } from '../utils/api';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function RecommendScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
   const [ingredients, setIngredients] = useState<FridgeItem[]>([]);
@@ -89,7 +89,7 @@ export default function RecommendScreen() {
   const handleRecommend = async () => {
     if (selectedNamesSet.size === 0) {
       const msg = '재료를 1개 이상 선택해주세요.';
-      Platform.OS === 'web' ? window.alert(msg) : Alert.alert('알림', msg);
+      Platform.OS === 'web' ? (globalThis as any).alert?.(msg) : Alert.alert('알림', msg);
       return;
     }
 

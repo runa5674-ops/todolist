@@ -20,7 +20,7 @@ import { getErrorMessage } from '../utils/api';
 type RecipeRouteProp = RouteProp<RootStackParamList, 'Recipe'>;
 
 export default function RecipeScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const route = useRoute<RecipeRouteProp>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { menuName } = route.params;

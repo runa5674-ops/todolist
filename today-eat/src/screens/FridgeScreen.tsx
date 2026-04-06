@@ -75,7 +75,7 @@ function FilterBar({ selectedFilter, onSelect }: {
 }
 
 export default function FridgeScreen() {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c } = useTheme();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<FridgeItem[]>([]);
@@ -124,8 +124,8 @@ export default function FridgeScreen() {
     warningHaptic();
     const confirmed = await new Promise<boolean>((resolve) => {
       if (Platform.OS === 'web') {
-        resolve(typeof window !== 'undefined'
-          ? window.confirm(`'${item.name}'을(를) 삭제할까요?`)
+        resolve(typeof globalThis !== 'undefined' && 'confirm' in globalThis
+          ? (globalThis as any).confirm(`'${item.name}'을(를) 삭제할까요?`)
           : false);
         return;
       }
