@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ActivityIndicator, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import FridgeIcon from '../components/FridgeIcon';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import WelcomeScreen from '../screens/WelcomeScreen';
@@ -42,7 +43,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TAB_ICONS: Record<keyof TabParamList, { focused: keyof typeof Ionicons.glyphMap; default: keyof typeof Ionicons.glyphMap }> = {
   Home: { focused: 'home', default: 'home-outline' },
   Recommend: { focused: 'sparkles', default: 'sparkles-outline' },
-  Fridge: { focused: 'cube', default: 'cube-outline' },
+  Fridge: { focused: 'snow', default: 'snow-outline' },
   MyPage: { focused: 'person', default: 'person-outline' },
 };
 
@@ -62,6 +63,10 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         // 탭 아이콘
         tabBarIcon: ({ focused, color, size }) => {
+          // 냉장고 탭은 커스텀 SVG 아이콘
+          if (route.name === 'Fridge') {
+            return <FridgeIcon size={size} color={color} focused={focused} />;
+          }
           const icons = TAB_ICONS[route.name];
           const iconName = focused ? icons.focused : icons.default;
           return <Ionicons name={iconName} size={size} color={color} />;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -7,6 +7,7 @@ import { TabParamList } from '../navigation/RootNavigator';
 import { colors, spacing, fontSize, borderRadius, fontWeight, fontFamily } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import FridgeIcon from '../components/FridgeIcon';
 
 type Navigation = BottomTabNavigationProp<TabParamList>;
 
@@ -30,10 +31,7 @@ export default function HomeScreen() {
       <View style={styles.content}>
         {/* 로고 영역 */}
         <View style={styles.logoArea}>
-          <Text style={styles.logo}>🍽️</Text>
-          <Text style={[styles.title, { color: c.textPrimary }]} accessibilityRole="header">
-            오늘 뭐 먹지?
-          </Text>
+          <Image source={require('../../assets/icon.png')} style={styles.logoImage} accessibilityRole="header" accessibilityLabel="오늘 뭐 먹지?" />
           <Text style={[styles.subtitle, { color: c.textHint }]}>
             재료를 입력하고 AI 추천을 받아보세요
           </Text>
@@ -72,7 +70,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="내 냉장고 관리 화면으로 이동"
           >
-            <Text style={styles.cardIcon}>🧊</Text>
+            <View style={styles.cardIcon}><FridgeIcon size={32} color={c.textPrimary} /></View>
             <View style={styles.cardTextArea}>
               <Text style={[styles.cardTitle, { color: c.textPrimary }]}>내 냉장고</Text>
               <Text style={[styles.cardDesc, { color: c.textHint }]}>보유 재료를 관리해보세요</Text>
@@ -120,6 +118,11 @@ const styles = StyleSheet.create({
   logo: {
     fontSize: 56,
     marginBottom: spacing.base,
+  },
+  logoImage: {
+    width: 200,
+    height: 200,
+    marginBottom: spacing.lg,
   },
   title: {
     fontSize: 36,
