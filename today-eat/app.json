@@ -2,6 +2,7 @@
   "expo": {
     "name": "오늘 뭐 먹지?",
     "slug": "today-eat",
+    "scheme": "today-eat",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

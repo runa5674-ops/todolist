@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Alert, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable, Alert, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -33,19 +33,16 @@ export default function WelcomeScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: c.background }]}>
       <View style={styles.content}>
         {/* 로고 */}
-        <Text style={styles.logo}>🍽️</Text>
-        <Text style={[styles.title, { color: c.textPrimary }]}>오늘 뭐 먹지?</Text>
-        <Text style={[styles.subtitle, { color: c.textHint }]}>
+        <Image source={require('../../assets/icon.png')} style={styles.logoImage} />
+        <Text style={[styles.subtitle, { color: c.textPrimary }]}>
           냉장고 재료로 AI가 메뉴를 추천해드려요
         </Text>
       </View>
 
       {/* 버튼 영역 */}
       <View style={styles.buttonArea}>
-        {/* Google 로그인 (웹에서만 표시) */}
-        {Platform.OS === 'web' && (
-          <>
-            <Pressable
+        {/* Google 로그인 */}
+        <Pressable
               style={({ pressed }) => [
                 styles.googleButton,
                 { backgroundColor: c.surface, borderColor: c.border },
@@ -67,16 +64,14 @@ export default function WelcomeScreen() {
                   </Text>
                 </>
               )}
-            </Pressable>
+        </Pressable>
 
-            {/* 구분선 */}
-            <View style={styles.dividerRow}>
-              <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
-              <Text style={[styles.dividerText, { color: c.textHint }]}>또는</Text>
-              <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
-            </View>
-          </>
-        )}
+        {/* 구분선 */}
+        <View style={styles.dividerRow}>
+          <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
+          <Text style={[styles.dividerText, { color: c.textHint }]}>또는</Text>
+          <View style={[styles.dividerLine, { backgroundColor: c.border }]} />
+        </View>
 
         {/* 이메일 회원가입 */}
         <Pressable
@@ -123,12 +118,10 @@ const styles = StyleSheet.create({
     fontSize: 72,
     marginBottom: spacing.lg,
   },
-  title: {
-    fontSize: 36,
-    fontFamily: fontFamily.rounded,
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
-    lineHeight: 44,
+  logoImage: {
+    width: 200,
+    height: 200,
+    marginBottom: spacing.lg,
   },
   subtitle: {
     fontSize: fontSize.body,
