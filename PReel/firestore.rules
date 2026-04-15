@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users 컬렉션: 로그인한 유저만 접근 가능
+    // 본인 문서만 쓰기 가능, 조회는 인증된 유저 모두 가능 (linkId 검색용)
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // videos 컬렉션: 로그인한 유저만 접근 가능
+    // 본인 영상만 생성/삭제 가능
+    match /videos/{videoId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+  }
+}

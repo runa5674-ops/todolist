@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "PReel",
+    "slug": "preel",
+    "scheme": "preel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": ["ios", "android", "web"],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PReel이 영상을 업로드하기 위해 갤러리에 접근합니다.",
+          "cameraPermission": "PReel이 영상을 촬영하기 위해 카메라에 접근합니다."
+        }
+      ]
+    ]
+  }
+}
