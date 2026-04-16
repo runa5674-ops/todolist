@@ -17,8 +17,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { db } from '@/config/firebase';
 import Button from '@/components/Button';
 import Input from '@/components/Input';
+import JobCategoryPicker from '@/components/JobCategoryPicker';
 import useAuth from '@/hooks/useAuth';
-import { JOB_CATEGORIES, JobCategory } from '@/hooks/useProfileSetup';
+import { JobCategory } from '@/hooks/useProfileSetup';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
 
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
   const [name, setName] = useState('');
   const [headline, setHeadline] = useState('');
   const [jobCategory, setJobCategory] = useState<JobCategory | ''>('');
+  const [jobCategorySub, setJobCategorySub] = useState<JobCategory | ''>('');
   const [linkId, setLinkId] = useState('');
 
   // UI 상태
@@ -48,6 +50,8 @@ export default function SettingsScreen() {
           setName(data.name || '');
           setHeadline(data.headline || '');
           setJobCategory(data.jobCategory || '');
+          // 기존 유저는 jobCategorySub가 없을 수 있으므로 안전하게 처리
+          setJobCategorySub(data.jobCategorySub || '');
           setLinkId(data.linkId || '');
         }
       } catch {
@@ -74,6 +78,8 @@ export default function SettingsScreen() {
         name: name.trim(),
         headline: headline.trim(),
         jobCategory,
+        // 보조 직군 없으면 빈 문자열로 저장 (Firestore는 undefined 허용 안 함)
+        jobCategorySub: jobCategorySub || '',
       });
       Alert.alert('저장 완료', '프로필이 수정되었습니다.');
     } catch {
@@ -160,30 +166,15 @@ export default function SettingsScreen() {
             helperText={`${headline.length}/50`}
           />
 
-          {/* 직군 선택 (칩 버튼) */}
+          {/* 직군 선택 (최대 2개) */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>직군</Text>
-            <View style={styles.chipContainer}>
-              {JOB_CATEGORIES.map((category) => (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.chip,
-                    jobCategory === category && styles.chipSelected,
-                  ]}
-                  onPress={() => setJobCategory(category)}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      jobCategory === category && styles.chipTextSelected,
-                    ]}
-                  >
-                    {category}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Text style={styles.label}>직군 (최대 2개)</Text>
+            <JobCategoryPicker
+              primary={jobCategory}
+              secondary={jobCategorySub}
+              onPrimaryChange={setJobCategory}
+              onSecondaryChange={setJobCategorySub}
+            />
           </View>
 
           {/* 나만의 링크 (읽기 전용) */}
@@ -290,32 +281,6 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },
-  chipContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  chip: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.full,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  chipText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  chipTextSelected: {
-    color: Colors.textWhite,
-    fontWeight: '600',
-  },
-
   // linkId 안내 텍스트
   linkIdNotice: {
     fontSize: 12,

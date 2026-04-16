@@ -10,14 +10,19 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
-// 직군 목록
+// 직군 목록 (주 직군 + 보조 직군, 최대 2개 선택 가능)
 export const JOB_CATEGORIES = [
   '개발',
   '디자인',
-  '마케팅',
   '기획',
+  '제품/PM',
+  '데이터/분석',
+  '마케팅',
   '영업',
+  '콘텐츠/미디어',
+  'HR/인사',
   '경영지원',
+  '재무/회계',
   '기타',
 ] as const;
 
@@ -62,6 +67,7 @@ export default function useProfileSetup() {
   const [name, setName] = useState('');
   const [headline, setHeadline] = useState('');
   const [jobCategory, setJobCategory] = useState<JobCategory | ''>('');
+  const [jobCategorySub, setJobCategorySub] = useState<JobCategory | ''>('');
   const [linkId, setLinkId] = useState('');
 
   // UI 상태
@@ -164,6 +170,8 @@ export default function useProfileSetup() {
         name: name.trim(),
         headline: headline.trim(),
         jobCategory,
+        // 보조 직군은 선택 사항이므로 빈 문자열 허용
+        jobCategorySub: jobCategorySub || '',
         linkId,
         profileLink: `preel.app/${linkId}`,
         videoCount: 0,
@@ -185,6 +193,8 @@ export default function useProfileSetup() {
     setHeadline,
     jobCategory,
     setJobCategory,
+    jobCategorySub,
+    setJobCategorySub,
     linkId,
     handleLinkIdChange,
 

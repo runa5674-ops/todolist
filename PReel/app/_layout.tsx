@@ -15,6 +15,11 @@ export default function RootLayout() {
     if (loading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
+    const inViewerGroup = segments[0] === '(viewer)';
+
+    // (viewer) 그룹(웹 열람 페이지)은 인증 체크에서 완전히 제외
+    // 열람자는 로그인 없이 /{linkId} 경로로 접근 가능해야 함
+    if (inViewerGroup) return;
 
     if (!user && !inAuthGroup) {
       // 로그인 안 됨 → 로그인 화면으로

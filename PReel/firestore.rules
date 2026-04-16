@@ -3,18 +3,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // users 컬렉션: 로그인한 유저만 접근 가능
-    // 본인 문서만 쓰기 가능, 조회는 인증된 유저 모두 가능 (linkId 검색용)
+    // users 컬렉션
+    // 읽기: 공개 (열람자가 웹에서 linkId로 프로필 조회하기 위함)
+    // 쓰기: 로그인한 본인만 가능
     match /users/{userId} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == userId;
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    // videos 컬렉션: 로그인한 유저만 접근 가능
-    // 본인 영상만 생성/삭제 가능
+    // videos 컬렉션
+    // 읽기: 공개 (열람자가 영상 목록/재생 URL을 조회하기 위함)
+    // 쓰기/삭제: 본인 영상만 가능
     match /videos/{videoId} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
     }

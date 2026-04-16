@@ -13,11 +13,9 @@ import {
 import { useRouter } from 'expo-router';
 import Button from '@/components/Button';
 import Input from '@/components/Input';
+import JobCategoryPicker from '@/components/JobCategoryPicker';
 import useAuth from '@/hooks/useAuth';
-import useProfileSetup, {
-  JOB_CATEGORIES,
-  JobCategory,
-} from '@/hooks/useProfileSetup';
+import useProfileSetup from '@/hooks/useProfileSetup';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
 
@@ -31,6 +29,8 @@ export default function ProfileSetupScreen() {
     setHeadline,
     jobCategory,
     setJobCategory,
+    jobCategorySub,
+    setJobCategorySub,
     linkId,
     handleLinkIdChange,
     errors,
@@ -91,33 +91,16 @@ export default function ProfileSetupScreen() {
           helperText={`${headline.length}/50`}
         />
 
-        {/* 직군 선택 */}
+        {/* 직군 선택 (최대 2개) */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.label}>직군</Text>
-          <View style={styles.chipContainer}>
-            {JOB_CATEGORIES.map((category) => (
-              <TouchableOpacity
-                key={category}
-                style={[
-                  styles.chip,
-                  jobCategory === category && styles.chipSelected,
-                ]}
-                onPress={() => setJobCategory(category)}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    jobCategory === category && styles.chipTextSelected,
-                  ]}
-                >
-                  {category}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {errors.jobCategory && (
-            <Text style={styles.errorText}>{errors.jobCategory}</Text>
-          )}
+          <Text style={styles.label}>직군 (최대 2개)</Text>
+          <JobCategoryPicker
+            primary={jobCategory}
+            secondary={jobCategorySub}
+            onPrimaryChange={setJobCategory}
+            onSecondaryChange={setJobCategorySub}
+            errorText={errors.jobCategory}
+          />
         </View>
 
         {/* linkId 입력 */}
@@ -205,36 +188,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
-  },
-  chipContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  chip: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.full,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  chipText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  chipTextSelected: {
-    color: Colors.textWhite,
-    fontWeight: '600',
-  },
-  errorText: {
-    fontSize: 12,
-    color: Colors.error,
-    marginTop: Spacing.xs,
   },
 
   // linkId 상태 표시

@@ -34,6 +34,8 @@
 ## 버그
 
 - [x] 웹에서 로그아웃/영상 삭제 다이얼로그 동작 안 함 (React Native Web Alert.alert 콜백 미지원) → Platform 분기로 window.confirm 사용 (2026-04-15 수정)
+- [x] 웹 열람 페이지 404 → Firestore 보안 규칙이 비로그인 읽기 차단 (users/videos 읽기 공개로 변경, 2026-04-15 수정)
+- [x] videos 컬렉션 복합 인덱스(userId + order) 미배포 → `firebase deploy --only firestore:indexes`로 배포 (2026-04-15 수정)
 
 ---
 
