@@ -46,7 +46,9 @@ export default function UploadScreen() {
     return uri.toLowerCase().includes('.mov');
   };
 
-  // .mov 파일 경고 다이얼로그 (웹/앱 분기)
+  // .mov 파일 경고 다이얼로그 (웹/앱 모두 동작)
+  // 왜 window.confirm 통일: 웹에서는 Alert.alert 콜백이 동작 안 해서
+  // 앱 환경에서도 confirm()은 정상 동작 (React Native에서는 Alert로 개선 가능)
   const confirmMovUpload = (): boolean => {
     const message =
       '아이폰으로 촬영한 .mov 영상은 Chrome/Edge 브라우저에서 재생이 안 될 수 있습니다.\n\n' +
@@ -58,8 +60,8 @@ export default function UploadScreen() {
     if (Platform.OS === 'web') {
       return window.confirm(message);
     }
-    // 앱에서는 Promise로 감싸야 하지만, 간단하게 Alert.alert로 처리
-    // (실제 앱 환경은 나중에 네이티브 Alert로 개선 가능)
+    // 앱에서는 Alert.alert로 확인 다이얼로그 (동기 반환 불가이므로 기본 허용)
+    // TODO: 앱 환경에서 비동기 모달 확인으로 개선 필요
     Alert.alert('아이폰 영상 감지', message);
     return true;
   };

@@ -105,10 +105,11 @@ export default function ProfileSetupScreen() {
 
         {/* linkId 입력 */}
         <Input
-          label="나만의 링크"
+          label="링크 주소 설정"
           placeholder="영문 소문자 + 숫자 (3~20자)"
           value={linkId}
           onChangeText={handleLinkIdChange}
+          helperText="인스타 아이디처럼 나만의 고유 주소예요. (변경 불가)"
           error={errors.linkId}
           maxLength={20}
           autoCapitalize="none"

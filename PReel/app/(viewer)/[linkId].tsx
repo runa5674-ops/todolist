@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -33,6 +33,42 @@ export default function ProfileViewerScreen() {
 
   // 영상 재생 모달 상태
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
+
+  // 웹 브라우저 타이틀 + OG 메타태그 설정
+  // 왜 useEffect로 직접 하는지: expo-router/head가 일부 환경에서 동작 불안정
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    if (notFound || !profile) {
+      document.title = '페이지를 찾을 수 없습니다 - PReel';
+      return;
+    }
+
+    // 브라우저 탭 타이틀
+    document.title = `${profile.name} - PReel`;
+
+    // OG 메타태그 설정/업데이트 (카카오톡/슬랙 공유 미리보기용)
+    const setMeta = (attr: string, key: string, content: string) => {
+      let tag = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement;
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.content = content;
+    };
+
+    const description = `${profile.headline} | ${profile.jobCategory}${profile.jobCategorySub ? ' · ' + profile.jobCategorySub : ''}`;
+
+    setMeta('property', 'og:title', `${profile.name} - PReel`);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:type', 'profile');
+    setMeta('property', 'og:site_name', 'PReel');
+    setMeta('name', 'description', description);
+    setMeta('name', 'twitter:card', 'summary');
+    setMeta('name', 'twitter:title', `${profile.name} - PReel`);
+    setMeta('name', 'twitter:description', description);
+  }, [profile, notFound]);
 
   // 로딩 상태
   if (loading) {

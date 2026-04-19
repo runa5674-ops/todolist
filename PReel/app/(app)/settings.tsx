@@ -177,18 +177,15 @@ export default function SettingsScreen() {
             />
           </View>
 
-          {/* 나만의 링크 (읽기 전용) */}
+          {/* 링크 주소 (읽기 전용) */}
           <Input
-            label="나만의 링크"
+            label="링크 주소"
             placeholder=""
             value={linkId}
             onChangeText={() => {}}
             editable={false}
+            helperText="링크 주소는 변경할 수 없습니다"
           />
-          {/* linkId 변경 불가 안내 */}
-          <Text style={styles.linkIdNotice}>
-            링크 ID는 변경할 수 없습니다
-          </Text>
 
           {/* 저장 버튼 */}
           <View style={styles.saveButtonWrapper}>
@@ -281,14 +278,6 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },
-  // linkId 안내 텍스트
-  linkIdNotice: {
-    fontSize: 12,
-    color: Colors.textTertiary,
-    marginTop: -Spacing.md,
-    marginBottom: Spacing.xl,
-  },
-
   // 저장 버튼
   saveButtonWrapper: {
     marginTop: Spacing.md,

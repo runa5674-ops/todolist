@@ -76,9 +76,11 @@ export default function HomeScreen() {
         <View style={styles.headerIcons}>
           <TouchableOpacity onPress={() => router.push('/(app)/link')} style={styles.headerIcon}>
             <Ionicons name="link-outline" size={22} color={Colors.textSecondary} />
+            <Text style={styles.headerIconLabel}>내 링크</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/(app)/settings')} style={styles.headerIcon}>
             <Ionicons name="settings-outline" size={22} color={Colors.textSecondary} />
+            <Text style={styles.headerIconLabel}>설정</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -175,10 +177,16 @@ const styles = StyleSheet.create({
   },
   headerIcons: {
     flexDirection: 'row',
-    gap: Spacing.lg,
+    gap: Spacing.xl,
   },
   headerIcon: {
+    alignItems: 'center',
     padding: Spacing.xs,
+  },
+  headerIconLabel: {
+    fontSize: 10,
+    color: Colors.textTertiary,
+    marginTop: 2,
   },
 
   // 영상 목록
