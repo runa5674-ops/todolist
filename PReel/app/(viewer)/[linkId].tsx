@@ -10,8 +10,8 @@ import {
   Platform,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Video, ResizeMode } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
+import VideoPlayer from '@/components/VideoPlayer';
 import useProfileViewer, { VideoItem } from '@/hooks/useProfileViewer';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING, CARD_PADDING, Shadows } from '@/constants/spacing';
@@ -116,15 +116,9 @@ export default function ProfileViewerScreen() {
           onPress={() => setPlayingUrl(null)}
         >
           <View style={styles.modalContent}>
-            {playingUrl && (
-              <Video
-                source={{ uri: playingUrl }}
-                style={styles.videoPlayer}
-                resizeMode={ResizeMode.Contain}
-                useNativeControls
-                shouldPlay
-              />
-            )}
+            <View style={styles.videoWrapper}>
+              {playingUrl && <VideoPlayer uri={playingUrl} autoPlay />}
+            </View>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setPlayingUrl(null)}
@@ -346,15 +340,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // 모달 콘텐츠: 플레이어 + 닫기 버튼 세로 배치
   modalContent: {
     width: '90%',
-    aspectRatio: 9 / 16,
-    maxHeight: '80%',
+    maxWidth: 480,
+    height: '80%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  videoPlayer: {
+  videoWrapper: {
     width: '100%',
-    height: '100%',
-    borderRadius: Radius.md,
+    flex: 1,
   },
   closeButton: {
     alignSelf: 'center',

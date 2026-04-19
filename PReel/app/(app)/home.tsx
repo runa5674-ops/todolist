@@ -10,10 +10,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { Video, ResizeMode } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import Button from '@/components/Button';
 import VideoCard from '@/components/VideoCard';
+import VideoPlayer from '@/components/VideoPlayer';
 import useAuth from '@/hooks/useAuth';
 import useVideoUpload, { VideoItem } from '@/hooks/useVideoUpload';
 import { Colors } from '@/constants/colors';
@@ -139,15 +139,9 @@ export default function HomeScreen() {
           onPress={() => setPlayingUrl(null)}
         >
           <View style={styles.modalContent}>
-            {playingUrl && (
-              <Video
-                source={{ uri: playingUrl }}
-                style={styles.videoPlayer}
-                resizeMode={ResizeMode.Contain}
-                useNativeControls
-                shouldPlay
-              />
-            )}
+            <View style={styles.videoWrapper}>
+              {playingUrl && <VideoPlayer uri={playingUrl} autoPlay />}
+            </View>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setPlayingUrl(null)}
@@ -248,15 +242,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // 모달 콘텐츠: 플레이어 + 닫기 버튼 세로 배치
   modalContent: {
     width: '90%',
-    aspectRatio: 9 / 16,
-    maxHeight: '80%',
+    maxWidth: 480,
+    height: '80%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  videoPlayer: {
+  // 영상 플레이어 래퍼: flex: 1로 가용 공간 차지
+  videoWrapper: {
     width: '100%',
-    height: '100%',
-    borderRadius: Radius.md,
+    flex: 1,
   },
   closeButton: {
     alignSelf: 'center',

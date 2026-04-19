@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Slot, useRouter, useSegments } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import useAuth from '@/hooks/useAuth';
 
 export default function RootLayout() {
+  // 아이콘 폰트 로드 (웹에서 Ionicons 렌더링 이슈 해결)
+  const [fontsLoaded] = useFonts({
+    ...Ionicons.font,
+  });
+
   const { user, loading } = useAuth();
   const router = useRouter();
   const segments = useSegments();
@@ -50,8 +57,8 @@ export default function RootLayout() {
     }
   };
 
-  // 로딩 중에는 빈 화면
-  if (loading || checkingProfile) return null;
+  // 로딩 중에는 빈 화면 (폰트 포함)
+  if (loading || checkingProfile || !fontsLoaded) return null;
 
   return <Slot />;
 }
