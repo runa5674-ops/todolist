@@ -53,7 +53,10 @@ export default function VideoCard({
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       {/* 영상 썸네일 영역 (기본 배경) */}
       <View style={styles.thumbnail}>
-        <Ionicons name="play-circle" size={40} color={Colors.textWhite} />
+        {/* 원형 재생 버튼 - Unicode 삼각형 사용 (폰트 로드 이슈 회피) */}
+        <View style={styles.playButton}>
+          <Text style={styles.playTriangle}>▶</Text>
+        </View>
         {/* 재생시간 표시 */}
         <View style={styles.durationBadge}>
           <Text style={styles.durationText}>{formatDuration(duration)}</Text>
@@ -88,6 +91,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#1A1A2E',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // 원형 재생 버튼: 반투명 흰 배경 + 테두리
+  playButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Unicode 재생 삼각형 (▶)
+  // 왜 Unicode 쓰는지: Ionicons 폰트가 웹에서 일부 글리프 로드 안 될 수 있음 → Unicode는 모든 폰트 내장
+  playTriangle: {
+    color: Colors.textWhite,
+    fontSize: 22,
+    marginLeft: 4,
+    lineHeight: 22,
   },
   durationBadge: {
     position: 'absolute',

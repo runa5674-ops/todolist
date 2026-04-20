@@ -1,0 +1,14 @@
+{
+  "name": "preel-functions",
+  "description": "PReel Cloud Functions (동적 OG 렌더링)",
+  "version": "1.0.0",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.0.1"
+  },
+  "private": true
+}

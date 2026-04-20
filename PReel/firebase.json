@@ -6,10 +6,18 @@
   "storage": {
     "rules": "storage.rules"
   },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
+  },
   "hosting": {
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
+      {
+        "regex": "^/[a-z0-9]{3,20}$",
+        "function": "renderProfile"
+      },
       {
         "source": "**",
         "destination": "/index.html"
