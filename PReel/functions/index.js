@@ -71,6 +71,9 @@ const getIndexTemplate = async () => {
   }
 };
 
+// OG 미리보기용 이미지 URL (PReel 로고)
+const OG_IMAGE_URL = 'https://preel-643d5.web.app/og-image.png';
+
 // 템플릿 fetch 실패 시 폴백용 최소 HTML
 const buildFallbackHtml = (ogTitle, ogDescription) => {
   const safeTitle = escapeHtml(ogTitle);
@@ -84,11 +87,59 @@ const buildFallbackHtml = (ogTitle, ogDescription) => {
 <meta property="og:description" content="${safeDesc}"/>
 <meta property="og:type" content="profile"/>
 <meta property="og:site_name" content="PReel"/>
-<meta name="twitter:card" content="summary"/>
+<meta property="og:image" content="${OG_IMAGE_URL}"/>
+<meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="${safeTitle}"/>
 <meta name="twitter:description" content="${safeDesc}"/>
+<meta name="twitter:image" content="${OG_IMAGE_URL}"/>
 <script>window.location.href='/';</script>
 </head><body></body></html>`;
+};
+
+// 크롤러 User-Agent 판별 (인앱 브라우저와 명확히 구분)
+// 중요: 카카오톡 "인앱 브라우저"는 Mozilla/5.0 ... KAKAOTALK 포함 → 일반 브라우저 취급
+//       카카오톡 "스크랩" 크롤러는 kakaotalk-scrap 형태 → OG 전용 경량 HTML 반환
+const CRAWLER_PATTERN = /\bscrap\b|\bbot\b|\bcrawler\b|\bspider\b|facebookexternalhit|twitterbot|slackbot|telegrambot|discordbot|linkedinbot|whatsapp(?!\/)|yeti|daumoa|naverbot|googlebot|bingbot/i;
+
+const isCrawler = (userAgent) => {
+  if (!userAgent) return false;
+  // Mozilla/AppleWebKit 포함 시 일반 브라우저 (인앱 브라우저 포함)
+  // 단, 명시적으로 scrap/bot/crawler가 있으면 크롤러
+  return CRAWLER_PATTERN.test(userAgent);
+};
+
+// 크롤러 전용 경량 HTML (OG 태그만 포함, 리다이렉트 포함)
+// 왜 별도로 만드는지: 전체 SPA HTML은 20KB+인데 일부 크롤러는 파싱 실패 가능
+const buildCrawlerHtml = (ogTitle, ogDescription, pageUrl) => {
+  const safeTitle = escapeHtml(ogTitle);
+  const safeDesc = escapeHtml(ogDescription);
+  const safeUrl = escapeHtml(pageUrl);
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>${safeTitle}</title>
+<meta name="description" content="${safeDesc}"/>
+<meta property="og:title" content="${safeTitle}"/>
+<meta property="og:description" content="${safeDesc}"/>
+<meta property="og:type" content="profile"/>
+<meta property="og:site_name" content="PReel"/>
+<meta property="og:url" content="${safeUrl}"/>
+<meta property="og:image" content="${OG_IMAGE_URL}"/>
+<meta property="og:image:secure_url" content="${OG_IMAGE_URL}"/>
+<meta property="og:image:width" content="1024"/>
+<meta property="og:image:height" content="1024"/>
+<meta property="og:image:type" content="image/png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${safeTitle}"/>
+<meta name="twitter:description" content="${safeDesc}"/>
+<meta name="twitter:image" content="${OG_IMAGE_URL}"/>
+</head>
+<body>
+<h1>${safeTitle}</h1>
+<p>${safeDesc}</p>
+</body>
+</html>`;
 };
 
 // v2 HTTP 함수: invoker: 'public'으로 누구나 호출 가능 (크롤러, Hosting rewrite 모두)
@@ -97,6 +148,7 @@ exports.renderProfile = onRequest(
   async (req, res) => {
     // URL 경로에서 linkId 추출 (예: "/parkjoonhyun" → "parkjoonhyun")
     const linkId = req.path.replace(/^\//, '').replace(/\/$/, '');
+    const pageUrl = `https://preel-643d5.web.app/${linkId}`;
 
     // 기본 OG (프로필 없거나 조회 실패 시)
     let ogTitle = 'PReel - 영상으로 나를 PR하세요';
@@ -112,7 +164,15 @@ exports.renderProfile = onRequest(
       ogDescription = `${profile.headline}${categories ? ' | ' + categories : ''}`;
     }
 
-    // 정적 SPA index.html을 가져와 OG 태그만 교체
+    // 크롤러면 경량 HTML만 반환 (OG 태그 파싱 실패 방지)
+    const userAgent = req.get('user-agent') || '';
+    if (isCrawler(userAgent)) {
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      res.set('Cache-Control', 'public, max-age=300, s-maxage=300');
+      return res.status(200).send(buildCrawlerHtml(ogTitle, ogDescription, pageUrl));
+    }
+
+    // 일반 유저는 SPA 전체 HTML + OG 태그 개인화
     const template = await getIndexTemplate();
 
     // 템플릿 없으면 폴백

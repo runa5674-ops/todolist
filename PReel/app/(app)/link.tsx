@@ -7,7 +7,9 @@ import {
   ActivityIndicator,
   Share,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc } from 'firebase/firestore';
@@ -27,6 +29,7 @@ type UserProfile = {
 };
 
 export default function LinkScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,9 +56,11 @@ export default function LinkScreen() {
   }, [user]);
 
   // 전체 URL 생성 헬퍼
+  // 왜 linkId로 직접 생성하는지: Firestore의 profileLink 필드는 "preel.app/..." 예시 도메인인데
+  // 실제 배포는 preel-643d5.web.app이라 카카오톡이 크롤링 실패함 → 실제 배포 URL 사용
   const getFullUrl = (): string => {
-    if (!profile?.profileLink) return '';
-    return `https://${profile.profileLink}`;
+    if (!profile?.linkId) return '';
+    return `https://preel-643d5.web.app/${profile.linkId}`;
   };
 
   // 클립보드에 링크 복사 + 토스트 표시
@@ -92,13 +97,23 @@ export default function LinkScreen() {
     }
   };
 
+  // 공통 헤더 (뒤로가기 + 타이틀)
+  // 설정 화면과 동일한 패턴으로 통일
+  const renderHeader = () => (
+    <View style={styles.header}>
+      <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>내 링크</Text>
+      <View style={styles.headerSpacer} />
+    </View>
+  );
+
   // 로딩 상태 처리
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.logo}>PReel</Text>
-        </View>
+        {renderHeader()}
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors.primary} />
         </View>
@@ -108,14 +123,9 @@ export default function LinkScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* 헤더 */}
-      <View style={styles.header}>
-        <Text style={styles.logo}>PReel</Text>
-      </View>
+      {renderHeader()}
 
       <View style={styles.content}>
-        {/* 페이지 제목 */}
-        <Text style={styles.title}>내 링크</Text>
         <Text style={styles.subtitle}>
           이 링크를 공유하면 누구나 내 PR 영상을 볼 수 있어요
         </Text>
@@ -126,7 +136,7 @@ export default function LinkScreen() {
             <Ionicons name="link" size={24} color={Colors.primary} />
           </View>
           <Text style={styles.linkText} numberOfLines={1}>
-            {profile?.profileLink ?? '링크 없음'}
+            {profile?.linkId ? `preel-643d5.web.app/${profile.linkId}` : '링크 없음'}
           </Text>
         </View>
 
@@ -176,18 +186,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  // 헤더: 설정 화면과 동일한 뒤로가기 + 중앙 타이틀 패턴
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: SCREEN_PADDING,
     paddingTop: Spacing.lg,
     paddingBottom: Spacing.md,
   },
-  logo: {
-    fontSize: 24,
+  backButton: {
+    padding: Spacing.xs,
+  },
+  headerTitle: {
+    flex: 1,
+    fontSize: 18,
     fontWeight: '700',
-    color: Colors.primary,
+    color: Colors.textPrimary,
+    textAlign: 'center',
+  },
+  // 헤더 좌우 균형용 빈 공간 (뒤로가기 아이콘 크기 24 + 패딩 8 = 32)
+  headerSpacer: {
+    width: 32,
   },
 
   // 로딩 상태
@@ -202,12 +221,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: SCREEN_PADDING,
     paddingTop: SECTION_GAP,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    marginBottom: Spacing.sm,
   },
   subtitle: {
     fontSize: 14,

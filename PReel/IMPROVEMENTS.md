@@ -37,6 +37,8 @@
 - [x] 웹에서 로그아웃/영상 삭제 다이얼로그 동작 안 함 (React Native Web Alert.alert 콜백 미지원) → Platform 분기로 window.confirm 사용 (2026-04-15 수정)
 - [x] 웹 열람 페이지 404 → Firestore 보안 규칙이 비로그인 읽기 차단 (users/videos 읽기 공개로 변경, 2026-04-15 수정)
 - [x] videos 컬렉션 복합 인덱스(userId + order) 미배포 → `firebase deploy --only firestore:indexes`로 배포 (2026-04-15 수정)
+- [x] 공유 URL이 등록 안 된 preel.app 도메인 사용 → 카카오톡 크롤링 실패 → 실제 호스팅 URL(preel-643d5.web.app)로 변경 (2026-04-21 수정)
+- [x] Cloud Function 크롤러 판별이 카카오톡 인앱 브라우저까지 매칭 → 일반 유저도 경량 HTML 받아 SPA 로드 실패 → scrap/bot/crawler 등 명시적 키워드만 매칭하도록 수정 (2026-04-21 수정)
 
 ---
 
@@ -49,4 +51,4 @@
 
 ## 디자인
 
-- [ ] (발견 시 추가)
+- [ ] OG 미리보기 이미지 1200×630 브랜드 배너 제작 (현재 1024×1024 Expo 기본 아이콘 → 카카오톡 카드에 덜 어필). 디자인 작업 단계에서 함께 개선 예정

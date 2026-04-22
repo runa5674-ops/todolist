@@ -173,7 +173,7 @@ export default function useProfileSetup() {
         // 보조 직군은 선택 사항이므로 빈 문자열 허용
         jobCategorySub: jobCategorySub || '',
         linkId,
-        profileLink: `preel.app/${linkId}`,
+        profileLink: `preel-643d5.web.app/${linkId}`,
         videoCount: 0,
         createdAt: serverTimestamp(),
       });

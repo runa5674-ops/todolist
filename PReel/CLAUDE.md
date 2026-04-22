@@ -56,7 +56,7 @@ users/
       ├── name: "홍길동"
       ├── headline: "UX에 진심인 디자이너"   ← 한줄소개
       ├── jobCategory: "디자인"
-      ├── profileLink: "preel.app/honggildong"  ← 고유 링크 전체 주소
+      ├── profileLink: "preel-643d5.web.app/honggildong"  ← 고유 링크 전체 주소 (커스텀 도메인 취득 시 preel.app으로 변경 예정)
       ├── linkId: "honggildong"        ← 링크 중복 체크용 (영문 소문자 + 숫자만 허용)
       ├── videoCount: 0                ← 영상 개수 추적 (최대 3개 제한)
       └── createdAt: Timestamp
@@ -96,7 +96,8 @@ storage/
 ---
 
 ## 고유 링크 정책
-- 형태: `preel.app/{linkId}`
+- 현재 형태: `preel-643d5.web.app/{linkId}` (Firebase Hosting 기본 도메인)
+- 향후 계획: `preel.app` 커스텀 도메인 구매 후 연결
 - linkId 규칙: 영문 소문자 + 숫자만 허용, 공백/특수문자 불가
 - 중복 불가: 회원가입 시 Firestore에서 중복 체크 후 저장
 

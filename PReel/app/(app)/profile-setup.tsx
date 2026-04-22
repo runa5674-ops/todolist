@@ -137,7 +137,7 @@ export default function ProfileSetupScreen() {
           )}
           {linkId.length >= 3 && linkIdCheck?.available && (
             <Text style={styles.linkPreview}>
-              preel.app/{linkId}
+              preel-643d5.web.app/{linkId}
             </Text>
           )}
         </View>
