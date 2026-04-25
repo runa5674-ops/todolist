@@ -99,8 +99,10 @@ export default function OnboardingScreen() {
     });
   };
 
-  // 건너뛰기 버튼: 바로 완료 처리 후 로그인으로
-  const handleSkip = async () => {
+  // 상단 "로그인" 버튼: 기존 유저용 빠른 진입로
+  // 왜 "건너뛰기"가 아닌 "로그인"인지: 단어를 명확히 해서
+  // 이미 계정이 있는 유저가 즉시 로그인 화면으로 이동할 수 있도록 안내
+  const handleLogin = async () => {
     await finishOnboarding();
     router.replace('/(auth)/login');
   };
@@ -119,13 +121,12 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* 상단: 건너뛰기 버튼 (마지막 슬라이드에서는 숨김) */}
+      {/* 상단: 로그인 버튼 (모든 슬라이드에서 표시) */}
+      {/* 기존 유저가 온보딩을 끝까지 안 보고 바로 로그인할 수 있도록 항상 노출 */}
       <View style={styles.topBar}>
-        {!isLastSlide && (
-          <TouchableOpacity onPress={handleSkip} style={styles.skipButton}>
-            <Text style={styles.skipText}>건너뛰기</Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity onPress={handleLogin} style={styles.skipButton}>
+          <Text style={styles.skipText}>로그인</Text>
+        </TouchableOpacity>
       </View>
 
       {/* 슬라이드 영역 */}
