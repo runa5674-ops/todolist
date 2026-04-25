@@ -18,6 +18,7 @@ import useAuth from '@/hooks/useAuth';
 import useVideoUpload, { VideoItem } from '@/hooks/useVideoUpload';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -202,8 +203,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.heading,
     color: Colors.textPrimary,
   },
   videoCount: {
@@ -222,8 +222,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.heading,
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },

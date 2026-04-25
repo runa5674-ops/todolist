@@ -18,6 +18,7 @@ import useAuth from '@/hooks/useAuth';
 import Button from '@/components/Button';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING, SECTION_GAP } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 // 유저 프로필 타입 (Firestore users 문서 구조)
 type UserProfile = {
@@ -199,8 +200,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
+    ...Typography.heading,
     color: Colors.textPrimary,
     textAlign: 'center',
   },

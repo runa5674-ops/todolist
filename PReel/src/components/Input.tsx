@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { Radius, Spacing } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 import { Ionicons } from '@expo/vector-icons';
 
 type InputProps = {
@@ -107,8 +108,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...Typography.label,
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },
@@ -135,12 +135,12 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.sm,
   },
   error: {
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.error,
     marginTop: Spacing.xs,
   },
   helper: {
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.textTertiary,
     marginTop: Spacing.xs,
   },

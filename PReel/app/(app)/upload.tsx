@@ -18,6 +18,7 @@ import useAuth from '@/hooks/useAuth';
 import useVideoUpload, { VideoPickResult } from '@/hooks/useVideoUpload';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 export default function UploadScreen() {
   const router = useRouter();
@@ -172,13 +173,13 @@ export default function UploadScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        {/* 헤더 */}
+        {/* 헤더 (link/settings 화면과 동일 패턴) */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>영상 업로드</Text>
-          <View style={{ width: 24 }} />
+          <View style={styles.headerSpacer} />
         </View>
 
         {/* 아이폰 사용자 호환성 안내 카드 */}
@@ -335,13 +336,19 @@ const styles = StyleSheet.create({
     color: Colors.textTertiary,
   },
 
-  // 헤더
+  // 헤더 (link/settings와 동일 패턴: 좌측 ← + 가운데 타이틀 + 우측 균형용 빈 공간)
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     paddingTop: Spacing.lg,
-    paddingBottom: Spacing.lg,
+    paddingBottom: Spacing.md,
+  },
+  backButton: {
+    padding: Spacing.xs,
+  },
+  // 헤더 좌우 균형용 빈 공간 (뒤로가기 24 + 패딩 8 = 32)
+  headerSpacer: {
+    width: 32,
   },
 
   // 아이폰 호환성 안내 카드
@@ -404,9 +411,10 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    flex: 1,
+    ...Typography.heading,
     color: Colors.textPrimary,
+    textAlign: 'center',
   },
 
   // 영상 선택 영역
@@ -416,8 +424,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xxl,
   },
   selectTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.heading,
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },

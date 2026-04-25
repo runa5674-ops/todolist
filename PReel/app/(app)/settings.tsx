@@ -22,6 +22,7 @@ import useAuth from '@/hooks/useAuth';
 import { JobCategory } from '@/hooks/useProfileSetup';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -250,8 +251,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
+    ...Typography.heading,
     color: Colors.textPrimary,
     textAlign: 'center',
   },
@@ -273,8 +273,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...Typography.label,
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },

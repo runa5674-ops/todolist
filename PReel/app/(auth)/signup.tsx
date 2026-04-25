@@ -16,6 +16,7 @@ import useAuth from '@/hooks/useAuth';
 import { validateSignUpForm, ValidationErrors } from '@/utils/validation';
 import { Colors } from '@/constants/colors';
 import { Spacing, SCREEN_PADDING } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -129,8 +130,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xxxxl,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
+    ...Typography.title,
     color: Colors.textPrimary,
   },
   subtitle: {

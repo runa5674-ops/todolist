@@ -18,6 +18,7 @@ import useAuth from '@/hooks/useAuth';
 import useProfileSetup from '@/hooks/useProfileSetup';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 export default function ProfileSetupScreen() {
   const router = useRouter();
@@ -170,8 +171,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xxxl,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
+    ...Typography.title,
     color: Colors.textPrimary,
   },
   subtitle: {
@@ -185,8 +185,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...Typography.label,
     color: Colors.textPrimary,
     marginBottom: Spacing.sm,
   },

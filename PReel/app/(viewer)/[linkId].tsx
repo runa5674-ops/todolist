@@ -15,6 +15,7 @@ import VideoPlayer from '@/components/VideoPlayer';
 import useProfileViewer, { VideoItem } from '@/hooks/useProfileViewer';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING, CARD_PADDING, Shadows } from '@/constants/spacing';
+import { Typography } from '@/constants/typography';
 
 // 웹에서 콘텐츠 최대 너비 (모바일 느낌 유지)
 const WEB_MAX_WIDTH = 480;
@@ -314,8 +315,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.heading,
     color: Colors.textPrimary,
     marginBottom: Spacing.lg,
   },
@@ -330,8 +330,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   emptyTitle: {
-    fontSize: 15,
-    color: Colors.textTertiary,
+    ...Typography.body,
+    color: Colors.textSecondary,
   },
 
   // 열람자용 영상 카드
