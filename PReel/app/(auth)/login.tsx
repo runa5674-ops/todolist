@@ -89,6 +89,14 @@ export default function LoginScreen() {
             loading={loading}
             fullWidth
           />
+
+          {/* 비밀번호 찾기 진입로 (로그인 버튼 바로 아래에 배치해 발견성 ↑) */}
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/forgot-password')}
+            style={styles.forgotPasswordButton}
+          >
+            <Text style={styles.forgotPasswordText}>비밀번호를 잊으셨나요?</Text>
+          </TouchableOpacity>
         </View>
 
         {/* 회원가입 링크 */}
@@ -129,6 +137,17 @@ const styles = StyleSheet.create({
   },
   formSection: {
     marginBottom: Spacing.xxl,
+  },
+  // 비밀번호 찾기 링크 (로그인 버튼 아래)
+  forgotPasswordButton: {
+    alignSelf: 'center',
+    marginTop: Spacing.lg,
+    padding: Spacing.sm,
+  },
+  forgotPasswordText: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    textDecorationLine: 'underline',
   },
   footer: {
     flexDirection: 'row',

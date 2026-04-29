@@ -3,6 +3,7 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   User,
 } from 'firebase/auth';
@@ -23,7 +24,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/user-not-found': '등록되지 않은 이메일입니다.',
   'auth/wrong-password': '비밀번호가 올바르지 않습니다.',
   'auth/invalid-credential': '이메일 또는 비밀번호가 올바르지 않습니다.',
-  'auth/too-many-requests': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',
+  'auth/too-many-requests': '시도 횟수가 너무 많습니다. 잠시 후 다시 시도해주세요.',
+  'auth/network-request-failed': '네트워크 연결을 확인해주세요.',
 };
 
 // Firebase 에러에서 한국어 메시지 추출
@@ -73,5 +75,18 @@ export default function useAuth() {
     await signOut(auth);
   };
 
-  return { user, loading, signUp, signIn, logOut };
+  // 비밀번호 재설정 이메일 발송
+  // 왜 success/error만 반환하는지: Firebase가 이메일 발송 자체만 책임지고,
+  // 실제 비밀번호 변경은 사용자가 이메일 링크 클릭 → Firebase 기본 페이지에서 처리.
+  // 앱은 발송 성공/실패만 알면 됨.
+  const resetPassword = async (email: string): Promise<AuthResult> => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: getErrorMessage(error) };
+    }
+  };
+
+  return { user, loading, signUp, signIn, logOut, resetPassword };
 }
