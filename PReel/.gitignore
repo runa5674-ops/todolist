@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# 로컬 백업 (앱 아이콘 교체 시 기존 파일 보관용)
+assets/backup/
