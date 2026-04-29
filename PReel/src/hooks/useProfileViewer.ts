@@ -32,11 +32,14 @@ export type VideoItem = {
 };
 
 // useProfileViewer 훅이 반환하는 상태 타입
+// notFound: linkId에 해당하는 유저가 진짜 없을 때 (의미 있는 404)
+// error: 네트워크/권한 등 일시적 오류 (재시도 가능)
 type UseProfileViewerState = {
   profile: UserProfile | null;
   videos: VideoItem[];
   loading: boolean;
   notFound: boolean;
+  error: boolean;
 };
 
 // linkId로 유저 프로필과 영상 목록을 조회하는 훅
@@ -46,12 +49,14 @@ export default function useProfileViewer(linkId: string | undefined) {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [notFound, setNotFound] = useState<boolean>(false);
+  const [error, setError] = useState<boolean>(false);
 
   // linkId로 프로필과 영상을 로드하는 함수
-  // 왜 내부 함수로 분리했는지: useEffect 외부에서도 재시도 가능하도록 하기 위함
+  // 왜 내부 함수로 분리했는지: 재시도 버튼에서 외부 호출 가능하도록 하기 위함
   const loadProfile = async (id: string): Promise<void> => {
     setLoading(true);
     setNotFound(false);
+    setError(false);
     setProfile(null);
     setVideos([]);
 
@@ -105,9 +110,10 @@ export default function useProfileViewer(linkId: string | undefined) {
         };
       });
       setVideos(loadedVideos);
-    } catch (error) {
-      // 쿼리 실패 시에도 notFound로 처리 (네트워크/권한 에러 포함)
-      setNotFound(true);
+    } catch {
+      // 쿼리 실패 = 네트워크/권한 등 일시 오류 → error 상태 (재시도 유도)
+      // notFound와 분리해 사용자에게 정확한 안내 가능 (404 vs 일시 오류)
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -128,6 +134,7 @@ export default function useProfileViewer(linkId: string | undefined) {
     videos,
     loading,
     notFound,
+    error,
   };
 
   return {

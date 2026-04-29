@@ -14,6 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Button from '@/components/Button';
 import VideoCard from '@/components/VideoCard';
 import VideoPlayer from '@/components/VideoPlayer';
+import EmptyState from '@/components/EmptyState';
+import ErrorState from '@/components/ErrorState';
 import useAuth from '@/hooks/useAuth';
 import useVideoUpload, { VideoItem } from '@/hooks/useVideoUpload';
 import { Colors } from '@/constants/colors';
@@ -27,6 +29,9 @@ export default function HomeScreen() {
 
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
+  // fetch 실패 여부 — 빈 상태와 에러 상태를 구분하기 위해 별도 플래그 관리
+  // 이전에는 catch에서 빈 목록만 보여줘서 사용자가 "영상이 진짜 없는지 / 네트워크 문제인지" 구분 불가했음
+  const [loadError, setLoadError] = useState(false);
 
   // 영상 재생 모달 상태
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
@@ -35,11 +40,13 @@ export default function HomeScreen() {
   const loadVideos = async () => {
     if (!user) return;
     setLoading(true);
+    setLoadError(false);
     try {
       const items = await fetchUserVideos(user.uid);
       setVideos(items);
     } catch {
-      // 에러 무시 (빈 목록 표시)
+      // 네트워크/권한 등 일시 오류 → 에러 상태로 표시 + 재시도 유도
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -86,47 +93,57 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* 영상 목록 */}
-      <FlatList
-        data={videos}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => (
-          <VideoCard
-            title={item.title}
-            duration={item.duration}
-            onPress={() => setPlayingUrl(item.videoUrl)}
-            onDelete={() => handleDelete(item.id)}
-          />
-        )}
-        ListHeaderComponent={
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>내 영상</Text>
-            <Text style={styles.videoCount}>{videos.length}/3</Text>
-          </View>
-        }
-        ListEmptyComponent={
-          !loading ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>🎬</Text>
-              <Text style={styles.emptyTitle}>아직 영상이 없어요</Text>
-              <Text style={styles.emptyDesc}>
-                나를 PR할 영상을 올려보세요!
-              </Text>
-            </View>
-          ) : null
-        }
-      />
-
-      {/* 영상 추가 버튼 (3개 미만일 때만) */}
-      {videos.length < 3 && (
-        <View style={styles.bottomButton}>
-          <Button
-            title="영상 추가"
-            onPress={goToUpload}
-            fullWidth
+      {/* 영상 목록 또는 에러 화면 */}
+      {/* loadError 시: 영상 개수 모름 → 헤더/추가버튼 숨기고 ErrorState만 표시 */}
+      {loadError ? (
+        <View style={styles.errorWrapper}>
+          <ErrorState
+            title="영상을 불러오지 못했어요"
+            onRetry={loadVideos}
           />
         </View>
+      ) : (
+        <>
+          <FlatList
+            data={videos}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.listContent}
+            renderItem={({ item }) => (
+              <VideoCard
+                title={item.title}
+                duration={item.duration}
+                onPress={() => setPlayingUrl(item.videoUrl)}
+                onDelete={() => handleDelete(item.id)}
+              />
+            )}
+            ListHeaderComponent={
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>내 영상</Text>
+                <Text style={styles.videoCount}>{videos.length}/3</Text>
+              </View>
+            }
+            ListEmptyComponent={
+              !loading ? (
+                <EmptyState
+                  emoji="🎬"
+                  title="아직 영상이 없어요"
+                  description="나를 PR할 영상을 올려보세요!"
+                />
+              ) : null
+            }
+          />
+
+          {/* 영상 추가 버튼 (3개 미만일 때만) */}
+          {videos.length < 3 && (
+            <View style={styles.bottomButton}>
+              <Button
+                title="영상 추가"
+                onPress={goToUpload}
+                fullWidth
+              />
+            </View>
+          )}
+        </>
       )}
 
       {/* 영상 재생 모달 */}
@@ -211,24 +228,10 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
 
-  // 빈 상태
-  emptyState: {
-    alignItems: 'center',
+  // 에러 화면 컨테이너 (FlatList 대신 보여줄 때 가용 공간 채움)
+  errorWrapper: {
+    flex: 1,
     justifyContent: 'center',
-    paddingVertical: Spacing.xxxxl * 2,
-  },
-  emptyEmoji: {
-    fontSize: 48,
-    marginBottom: Spacing.lg,
-  },
-  emptyTitle: {
-    ...Typography.heading,
-    color: Colors.textPrimary,
-    marginBottom: Spacing.sm,
-  },
-  emptyDesc: {
-    fontSize: 14,
-    color: Colors.textTertiary,
   },
 
   // 하단 버튼

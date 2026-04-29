@@ -12,6 +12,8 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import VideoPlayer from '@/components/VideoPlayer';
+import EmptyState from '@/components/EmptyState';
+import ErrorState from '@/components/ErrorState';
 import useProfileViewer, { VideoItem } from '@/hooks/useProfileViewer';
 import { Colors } from '@/constants/colors';
 import { Spacing, Radius, SCREEN_PADDING, CARD_PADDING, Shadows } from '@/constants/spacing';
@@ -30,7 +32,8 @@ const formatDuration = (seconds: number): string => {
 export default function ProfileViewerScreen() {
   // 동적 라우트 파라미터에서 linkId 추출
   const { linkId } = useLocalSearchParams<{ linkId: string }>();
-  const { profile, videos, loading, notFound } = useProfileViewer(linkId);
+  const { profile, videos, loading, notFound, error, loadProfile } =
+    useProfileViewer(linkId);
 
   // 영상 재생 모달 상태
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
@@ -80,15 +83,32 @@ export default function ProfileViewerScreen() {
     );
   }
 
-  // 404 상태
+  // 네트워크/일시 오류 → 재시도 가능한 ErrorState
+  // 진짜 404와 분리해 사용자에게 정확한 안내 제공
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <ErrorState
+          title="프로필을 불러오지 못했어요"
+          onRetry={() => linkId && loadProfile(linkId)}
+        />
+      </View>
+    );
+  }
+
+  // 진짜 404 (linkId에 해당하는 유저 없음)
+  // 외부 링크로 들어온 사람도 PReel이 무엇인지 알 수 있도록 짧은 소개 추가
   if (notFound || !profile) {
     return (
       <View style={styles.centerContainer}>
-        <View style={styles.notFoundBox}>
-          <Text style={styles.notFoundEmoji}>🔍</Text>
-          <Text style={styles.notFoundTitle}>페이지를 찾을 수 없습니다</Text>
-          <Text style={styles.notFoundDesc}>링크가 올바른지 확인해주세요.</Text>
-        </View>
+        <EmptyState
+          emoji="🔍"
+          title="페이지를 찾을 수 없습니다"
+          description={
+            '링크가 올바른지 확인해주세요.\n\n' +
+            'PReel은 영상으로 자신을 소개하는\nPR 플랫폼입니다.'
+          }
+        />
       </View>
     );
   }
@@ -124,10 +144,11 @@ export default function ProfileViewerScreen() {
           <Text style={styles.sectionTitle}>PR 영상</Text>
 
           {videos.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>🎬</Text>
-              <Text style={styles.emptyTitle}>아직 올라온 영상이 없어요</Text>
-            </View>
+            <EmptyState
+              emoji="🎬"
+              title="아직 올라온 영상이 없어요"
+              description={`${profile.name}님이 곧 PR 영상을\n올릴 예정이에요.`}
+            />
           ) : (
             videos.map((video) => (
               <ViewerVideoCard
@@ -235,26 +256,6 @@ const styles = StyleSheet.create({
     padding: SCREEN_PADDING,
   },
 
-  // 404 화면
-  notFoundBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notFoundEmoji: {
-    fontSize: 56,
-    marginBottom: Spacing.lg,
-  },
-  notFoundTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    marginBottom: Spacing.sm,
-  },
-  notFoundDesc: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-
   // 프로필 헤더
   profileHeader: {
     paddingVertical: Spacing.xxl,
@@ -318,20 +319,6 @@ const styles = StyleSheet.create({
     ...Typography.heading,
     color: Colors.textPrimary,
     marginBottom: Spacing.lg,
-  },
-
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.xxxxl,
-  },
-  emptyEmoji: {
-    fontSize: 48,
-    marginBottom: Spacing.md,
-  },
-  emptyTitle: {
-    ...Typography.body,
-    color: Colors.textSecondary,
   },
 
   // 열람자용 영상 카드
