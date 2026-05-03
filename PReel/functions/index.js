@@ -127,8 +127,8 @@ const buildCrawlerHtml = (ogTitle, ogDescription, pageUrl) => {
 <meta property="og:url" content="${safeUrl}"/>
 <meta property="og:image" content="${OG_IMAGE_URL}"/>
 <meta property="og:image:secure_url" content="${OG_IMAGE_URL}"/>
-<meta property="og:image:width" content="1024"/>
-<meta property="og:image:height" content="1024"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="1200"/>
 <meta property="og:image:type" content="image/png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="${safeTitle}"/>

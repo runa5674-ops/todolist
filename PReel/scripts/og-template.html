@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  PReel OG 이미지 시안 (1200×1200, 정사각형)
+  왜 정사각형인지: 카카오톡 카드는 정사각형 비율을 가장 잘 처리해
+  가로형(1.91:1)으로 만들면 가운데 잘려서 텍스트 안 보임.
+  → 페이스북/X도 정사각형 자체는 잘 처리 (가로형 권장이지만 호환됨)
+
+  사용 방법:
+  1. 이 파일을 브라우저에서 열기
+  2. F12 → 디바이스 모드 (Ctrl+Shift+M)
+  3. 사이즈를 1200×1200 Responsive로 설정
+  4. 우상단 ⋮ 메뉴 → "Capture screenshot"
+  5. 다운로드된 PNG를 public/og-image.png에 교체
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PReel OG Banner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1200px;
+      height: 1200px;
+      overflow: hidden;
+    }
+    body {
+      background-color: #4F46E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        'Apple SD Gothic Neo', 'Pretendard', 'Roboto', sans-serif;
+      color: #ffffff;
+      /* 보라 배경에 흰 글자 — 카카오톡 카드에서 가독성 ↑ */
+    }
+    .logo {
+      font-size: 240px;
+      font-weight: 900;
+      letter-spacing: -8px;
+      line-height: 1;
+      margin-bottom: 40px;
+    }
+    .tagline {
+      font-size: 56px;
+      font-weight: 500;
+      opacity: 0.92;
+      letter-spacing: -1px;
+    }
+    /* 우상단/좌하단에 살짝 도형 추가해서 단조로움 완화 */
+    /* 정사각형 캔버스에 맞게 위치/크기 조정 */
+    .accent-top-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 480px;
+      height: 480px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      transform: translate(40%, -40%);
+    }
+    .accent-bottom-left {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 560px;
+      height: 560px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      transform: translate(-40%, 40%);
+    }
+  </style>
+</head>
+<body>
+  <div class="accent-top-right"></div>
+  <div class="accent-bottom-left"></div>
+  <div class="logo">PReel</div>
+  <div class="tagline">영상으로 나를 PR하세요</div>
+</body>
+</html>

@@ -25,8 +25,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="PReel" />
         <meta property="og:image" content="https://preel-643d5.web.app/og-image.png" />
-        <meta property="og:image:width" content="1024" />
-        <meta property="og:image:height" content="1024" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="1200" />
 
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
