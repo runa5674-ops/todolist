@@ -7,7 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "expo export --platform web && node -e \"require('fs').copyFileSync('public/og-image.png','dist/og-image.png')\"",
+    "build:web": "expo export --platform web && node scripts/copy-static-assets.cjs",
     "deploy:web": "npm run build:web && firebase deploy --only hosting",
     "diagnose": "node scripts/diagnose.mjs"
   },

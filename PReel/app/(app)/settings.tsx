@@ -10,6 +10,7 @@ import {
   Alert,
   ActivityIndicator,
   SafeAreaView,
+  Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -87,6 +88,18 @@ export default function SettingsScreen() {
       Alert.alert('저장 실패', '프로필 수정 중 오류가 발생했습니다.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  // 법적 문서 외부 링크 열기 (개인정보처리방침, 이용약관)
+  // 왜 외부 URL로 여는지: Google Play 심사 요건상 공개 URL 필요 +
+  // 정적 HTML이라 별도 SPA 라우트 만들 필요 없음
+  const openLegalLink = async (type: 'privacy' | 'terms') => {
+    const url = `https://preel-643d5.web.app/legal/${type}`;
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('오류', '링크를 열 수 없습니다.');
     }
   };
 
@@ -202,6 +215,34 @@ export default function SettingsScreen() {
           {/* 구분선 */}
           <View style={styles.divider} />
 
+          {/* 법적 문서 링크 (외부 브라우저로 열림) */}
+          <View style={styles.linkSection}>
+            <TouchableOpacity
+              style={styles.linkItem}
+              onPress={() => openLegalLink('privacy')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.linkText}>개인정보처리방침</Text>
+              <Ionicons
+                name="open-outline"
+                size={16}
+                color={Colors.textTertiary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.linkItem}
+              onPress={() => openLegalLink('terms')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.linkText}>이용약관</Text>
+              <Ionicons
+                name="open-outline"
+                size={16}
+                color={Colors.textTertiary}
+              />
+            </TouchableOpacity>
+          </View>
+
           {/* 로그아웃 버튼 */}
           <TouchableOpacity
             style={styles.logoutButton}
@@ -287,7 +328,24 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: Colors.border,
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.lg,
+  },
+
+  // 법적 문서 링크 섹션
+  linkSection: {
+    marginBottom: Spacing.xl,
+  },
+  linkItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  linkText: {
+    fontSize: 15,
+    color: Colors.textPrimary,
   },
 
   // 로그아웃 버튼
