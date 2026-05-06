@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+  PReel Google Play 스토어 스크린샷 4번 — 홈 (내 영상 목록)
+  사이즈: 1080×1920 (Google Play 권장)
+
+  사용 방법:
+  1. 사용자님의 폰 캡처본을 public/store-screenshots/04-home.png 로 저장
+  2. 이 HTML 파일을 브라우저에서 열기
+  3. F12 → 디바이스 모드 (Ctrl+Shift+M)
+  4. Responsive 1080×1920 으로 설정 (DPR 1.0)
+  5. 우상단 ⋮ 메뉴 → "전체 크기 스크린샷 캡처"
+  6. 다운로드된 PNG 파일이 곧 스토어 업로드용 자료
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PReel Store 4 — Home</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        'Apple SD Gothic Neo', 'Pretendard', 'Roboto', sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      background-color: #F8F9FA;
+    }
+
+    /* 상단 보라 영역 (35%): 카피 영역 */
+    .top {
+      width: 100%;
+      height: 672px;
+      background-color: #4F46E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 보라 배경 단조로움 완화용 원형 액센트 */
+    .accent {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .accent-top-right {
+      top: -100px;
+      right: -100px;
+    }
+    .accent-bottom-left {
+      bottom: -120px;
+      left: -120px;
+    }
+
+    .copy {
+      color: #ffffff;
+      font-size: 88px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: -3px;
+      z-index: 1;
+    }
+
+    /* 하단 영역 (65%): 폰 캡처 */
+    .bottom {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .phone {
+      width: 580px;
+      max-height: 1100px;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 80px rgba(79, 70, 229, 0.15),
+        0 12px 32px rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+    }
+    .phone img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="accent accent-top-right"></div>
+    <div class="accent accent-bottom-left"></div>
+    <div class="copy">최대 3개의<br>PR 영상 관리</div>
+  </div>
+  <div class="bottom">
+    <div class="phone">
+      <img src="../../public/store-screenshots/04-home.png" alt="홈 화면">
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  PReel Google Play 스토어 스크린샷 2번 — 웹 열람 페이지 (인사팀 시점)
+  사이즈: 1080×1920
+
+  사용 전 준비:
+  - public/store-screenshots/02-viewer.png 파일이 저장돼 있어야 함
+
+  사용 방법:
+  1. 이 HTML 파일을 브라우저에서 열기
+  2. F12 → 디바이스 모드 (Ctrl+Shift+M)
+  3. Responsive 1080×1920 으로 설정
+  4. 우상단 ⋮ 메뉴 → "전체 크기 스크린샷 캡처"
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PReel Store 2 — Web Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        'Apple SD Gothic Neo', 'Pretendard', 'Roboto', sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      background-color: #F8F9FA;
+    }
+    .top {
+      width: 100%;
+      height: 672px;
+      background-color: #4F46E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .accent {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .accent-top-right { top: -100px; right: -100px; }
+    .accent-bottom-left { bottom: -120px; left: -120px; }
+
+    /* 카피가 3줄이라 폰트 살짝 줄임 (88px → 76px) */
+    .copy {
+      color: #ffffff;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      letter-spacing: -2px;
+      z-index: 1;
+    }
+    .bottom {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+    .phone {
+      width: 580px;
+      max-height: 1100px;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 80px rgba(79, 70, 229, 0.15),
+        0 12px 32px rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+    }
+    .phone img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="accent accent-top-right"></div>
+    <div class="accent accent-bottom-left"></div>
+    <div class="copy">링크 한 줄,<br>앱 설치 없이도<br>어디서든 재생</div>
+  </div>
+  <div class="bottom">
+    <div class="phone">
+      <img src="../../public/store-screenshots/02-viewer.png" alt="웹 열람 페이지">
+    </div>
+  </div>
+</body>
+</html>

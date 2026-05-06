@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  PReel Google Play 스토어 스크린샷 8번 — 마무리 CTA (브랜드 보라 배경 only)
+  사이즈: 1080×1920
+
+  사용 방법:
+  1. 이 HTML 파일을 브라우저에서 열기
+  2. F12 → 디바이스 모드 (Ctrl+Shift+M)
+  3. Responsive 1080×1920 으로 설정
+  4. 우상단 ⋮ 메뉴 → "전체 크기 스크린샷 캡처"
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PReel Store 8 — CTA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        'Apple SD Gothic Neo', 'Pretendard', 'Roboto', sans-serif;
+    }
+    body {
+      background-color: #4F46E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .accent {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .accent-1 { width: 480px; height: 480px; top: -160px; right: -160px; }
+    .accent-2 { width: 600px; height: 600px; bottom: -200px; left: -200px; background: rgba(255,255,255,0.06); }
+
+    .copy {
+      color: #ffffff;
+      font-size: 100px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: -3px;
+      z-index: 1;
+      margin-bottom: 80px;
+    }
+    .brand {
+      color: #ffffff;
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      opacity: 0.9;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="accent accent-1"></div>
+  <div class="accent accent-2"></div>
+  <div class="copy">지금, 진짜 나를<br>보여줄 시간</div>
+  <div class="brand">PReel</div>
+</body>
+</html>

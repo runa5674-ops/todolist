@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  PReel Google Play 피처 그래픽 (스토어 상단 배너)
+  사이즈: 1024×500 (Google Play 권장)
+
+  사용 방법:
+  1. 이 HTML 파일을 브라우저에서 열기
+  2. F12 → 디바이스 모드 (Ctrl+Shift+M)
+  3. Responsive 1024×500 으로 설정
+  4. 우상단 ⋮ 메뉴 → "전체 크기 스크린샷 캡처"
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PReel Feature Graphic</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1024px;
+      height: 500px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        'Apple SD Gothic Neo', 'Pretendard', 'Roboto', sans-serif;
+    }
+    body {
+      background-color: #4F46E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    /* 보라 배경 단조로움 완화용 원형 액센트 */
+    .accent {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .accent-1 {
+      width: 280px;
+      height: 280px;
+      top: -100px;
+      right: -80px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .accent-2 {
+      width: 320px;
+      height: 320px;
+      bottom: -120px;
+      left: -100px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* 메인 카피 */
+    .main-copy {
+      color: #ffffff;
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      text-align: center;
+      margin-bottom: 20px;
+      z-index: 1;
+    }
+
+    /* 부가 카피 */
+    .sub-copy {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -1px;
+      opacity: 0.92;
+      text-align: center;
+      margin-bottom: 36px;
+      z-index: 1;
+    }
+
+    /* 브랜드 마크 */
+    .brand {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      opacity: 0.85;
+      text-align: center;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="accent accent-1"></div>
+  <div class="accent accent-2"></div>
+  <div class="main-copy">영상으로 PR하세요</div>
+  <div class="sub-copy">이력서 너머의 진짜 나</div>
+  <div class="brand">PReel</div>
+</body>
+</html>
