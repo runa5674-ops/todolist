@@ -1,28 +1,46 @@
 {
   "expo": {
-    "name": "dofaminmonster",
+    "name": "DOPAMIN MONSTER",
     "slug": "dofaminmonster",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-image.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#090d16"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#090d16",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "splash": {
+        "image": "./assets/splash-image.png",
+        "resizeMode": "cover",
+        "backgroundColor": "#090d16"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.some567.dofaminmonster"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c4560426-1eed-438e-8e07-718d8c222254"
+      }
+    },
+    "owner": "some567"
   }
 }

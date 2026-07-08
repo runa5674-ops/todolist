@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, Text, Animated, Platform } from 'react-native';
+import { useDopaStore } from '../store/useDopaStore';
+import { themes } from '../styles/theme';
 
 interface DopaAvatarProps {
   purification: number;
 }
 
 export default function DopaAvatar({ purification }: DopaAvatarProps) {
+  const theme = useDopaStore((state) => state.theme);
+  const currentTheme = themes[theme] || themes.dark;
+
   // 캐릭터의 '숨쉬기' 애니메이션 (스케일 효과)
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -62,8 +67,17 @@ export default function DopaAvatar({ purification }: DopaAvatarProps) {
   const state = getAvatarState();
 
   return (
-    <View style={styles.container}>
-      {/* 아바타 글로우 배경 서클 */}
+    <View 
+      style={[
+        styles.container, 
+        { 
+          backgroundColor: currentTheme.card, 
+          borderColor: currentTheme.border,
+          borderWidth: 1.5
+        }
+      ]}
+    >
+      {/* 아바타 글로우 배경 서클 (정중앙) */}
       <View style={[styles.glowContainer, { shadowColor: state.shadowColor }]}>
         <Animated.View 
           style={[
@@ -75,7 +89,7 @@ export default function DopaAvatar({ purification }: DopaAvatarProps) {
             Platform.select({
               web: {
                 backgroundImage: `linear-gradient(135deg, ${state.gradient[0]}, ${state.gradient[1]})`,
-                boxShadow: `0 10px 25px ${state.shadowColor}66` // 40% 투명도
+                boxShadow: `0 8px 24px ${state.shadowColor}55` 
               } as any
             })
           ]}
@@ -85,12 +99,12 @@ export default function DopaAvatar({ purification }: DopaAvatarProps) {
         </Animated.View>
       </View>
 
-      {/* 상태 텍스트 영역 */}
-      <View style={styles.textCard}>
+      {/* 상태 텍스트 영역 (하단 정중앙) */}
+      <View style={styles.textContainer}>
         <Text style={[styles.titleText, { color: state.gradient[0] }]}>
           {state.name}
         </Text>
-        <Text style={styles.descText}>
+        <Text style={[styles.descText, { color: currentTheme.textSecondary }]}>
           {state.desc}
         </Text>
       </View>
@@ -100,59 +114,60 @@ export default function DopaAvatar({ purification }: DopaAvatarProps) {
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 20,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    marginVertical: 12,
     width: '100%',
+    gap: 16,
   },
   glowContainer: {
     // iOS 그림자
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
     // Android 그림자
-    elevation: 10,
-    marginBottom: 20,
+    elevation: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatarCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   emojiText: {
     fontSize: 64,
     ...Platform.select({
       ios: {
-        lineHeight: 80,
+        lineHeight: 76,
       },
       android: {
-        lineHeight: 80,
+        lineHeight: 76,
       },
     }),
   },
-  textCard: {
-    backgroundColor: '#1e293b', // 카드 다크 슬레이트
-    borderRadius: 16,
-    padding: 16,
-    width: '90%',
+  textContainer: {
+    width: '100%',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#334155',
+    justifyContent: 'center',
   },
   titleText: {
     fontSize: 18,
-    fontWeight: '800',
-    marginBottom: 8,
+    fontWeight: '900',
+    marginBottom: 6,
     textAlign: 'center',
   },
   descText: {
     fontSize: 13,
-    color: '#94a3b8',
-    textAlign: 'center',
     lineHeight: 18,
+    textAlign: 'center',
+    paddingHorizontal: 12,
   },
 });

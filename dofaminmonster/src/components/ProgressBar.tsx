@@ -1,88 +1,127 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, Animated, Dimensions } from 'react-native';
+import { StyleSheet, View, Text, Animated } from 'react-native';
+import { useDopaStore } from '../store/useDopaStore';
+import { themes } from '../styles/theme';
 
 interface ProgressBarProps {
-  purification: number; // 0 ~ 100
+  purification?: number; // 하위 호환성
+  value?: number;
+  maxValue?: number;
+  type?: 'purification' | 'xp';
+  label?: string;
 }
 
-export default function ProgressBar({ purification }: ProgressBarProps) {
-  // 0 ~ 1 범위로 애니메이션 처리
-  const animatedValue = useRef(new Animated.Value(purification / 100)).current;
+export default function ProgressBar({
+  purification,
+  value,
+  maxValue = 100,
+  type = 'purification',
+  label,
+}: ProgressBarProps) {
+  const theme = useDopaStore((state) => state.theme);
+  const currentTheme = themes[theme] || themes.dark;
+
+  // 값 바인딩
+  const actualValue = purification !== undefined ? purification : (value ?? 0);
+  const actualMax = purification !== undefined ? 100 : maxValue;
+  const actualType = purification !== undefined ? 'purification' : type;
+
+  // 비율 계산 (0 ~ 1)
+  const ratio = actualMax > 0 ? Math.max(0, Math.min(1, actualValue / actualMax)) : 0;
+  const animatedValue = useRef(new Animated.Value(ratio)).current;
 
   useEffect(() => {
     Animated.timing(animatedValue, {
-      toValue: purification / 100,
+      toValue: ratio,
       duration: 600,
-      useNativeDriver: false, // 레이아웃(flex/width) 애니메이션이므로 false
+      useNativeDriver: false,
     }).start();
-  }, [purification]);
+  }, [ratio]);
 
-  // 애니메이션을 퍼센티지 문자열로 보간
   const fillWidth = animatedValue.interpolate({
     inputRange: [0, 1],
     outputRange: ['0%', '100%'],
   });
 
-  const pollution = 100 - purification;
-
-  // 정화도 수치에 따른 테마 색상 획득
-  const getThemeColors = () => {
-    if (purification >= 80) {
+  // 수치 종류에 따른 채우기 및 배경 색상 획득
+  const getColors = () => {
+    if (actualType === 'xp') {
       return {
-        purifyColor: 'hsl(150, 85%, 45%)', // 찬란한 초록
-        pollutedColor: 'rgba(255, 255, 255, 0.1)',
-        textColor: '#a7f3d0',
+        fillColor: '#eab308', // 골드 엘로우
+        bgColor: 'rgba(234, 179, 8, 0.1)',
+        textColor: theme === 'dark' ? '#fef08a' : '#854d0e',
       };
-    } else if (purification >= 40) {
+    }
+
+    // purification 타입
+    if (actualValue >= 80) {
       return {
-        purifyColor: 'hsl(200, 90%, 50%)', // 차분한 파랑
-        pollutedColor: 'rgba(255, 255, 255, 0.1)',
-        textColor: '#bae6fd',
+        fillColor: 'hsl(150, 85%, 45%)', // 찬란한 초록
+        bgColor: 'rgba(16, 185, 129, 0.1)',
+        textColor: theme === 'dark' ? '#a7f3d0' : '#065f46',
+      };
+    } else if (actualValue >= 40) {
+      return {
+        fillColor: 'hsl(200, 90%, 50%)', // 차분한 파랑
+        bgColor: 'rgba(59, 130, 246, 0.1)',
+        textColor: theme === 'dark' ? '#bae6fd' : '#1e40af',
       };
     } else {
       return {
-        purifyColor: 'hsl(340, 85%, 50%)', // 위험한 크림슨 레드
-        pollutedColor: 'rgba(255, 255, 255, 0.15)',
-        textColor: '#fecdd3',
+        fillColor: 'hsl(340, 85%, 50%)', // 위험한 크림슨 레드
+        bgColor: 'rgba(239, 68, 68, 0.15)',
+        textColor: theme === 'dark' ? '#fecdd3' : '#991b1b',
       };
     }
   };
 
-  const colors = getThemeColors();
+  const colors = getColors();
+  const percentage = Math.round(ratio * 100);
+
+  // 라벨 설정
+  const displayLabel = label ?? (
+    actualType === 'xp'
+      ? `⭐ EXP ${actualValue}/${actualMax} (${percentage}%)`
+      : `🌱 정화도 ${actualValue}%`
+  );
+
+  const subLabel = actualType === 'purification' ? `오염도 ${100 - actualValue}% 👾` : null;
 
   return (
     <View style={styles.container}>
       <View style={styles.labelContainer}>
-        <Text style={[styles.labelText, { color: colors.purifyColor }]}>
-          🌱 정화도 {purification}%
+        <Text style={[styles.labelText, { color: colors.textColor }]}>
+          {displayLabel}
         </Text>
-        <Text style={[styles.labelText, { color: '#94a3b8' }]}>
-          오염도 {pollution}% 👾
-        </Text>
+        {subLabel && (
+          <Text style={[styles.labelText, { color: currentTheme.textSecondary }]}>
+            {subLabel}
+          </Text>
+        )}
       </View>
       
       {/* 바깥 컨테이너 (Track) */}
-      <View style={styles.track}>
-        {/* 오염 영역 (기본 배경으로 오염도 색상을 깔아둠) */}
-        <View style={[styles.pollutionFill, { backgroundColor: colors.pollutedColor }]} />
+      <View style={[styles.track, { backgroundColor: currentTheme.background, borderColor: currentTheme.border }]}>
+        {/* 뒷배경 채우기 */}
+        <View style={[styles.pollutionFill, { backgroundColor: colors.bgColor }]} />
         
-        {/* 정화 영역 (움직이는 바) */}
+        {/* 게이지 바 */}
         <Animated.View 
           style={[
             styles.purificationFill, 
             { 
               width: fillWidth, 
-              backgroundColor: colors.purifyColor 
+              backgroundColor: colors.fillColor 
             }
           ]} 
         />
       </View>
       
-      {/* 미세 인디케이터 라인 가이드 */}
+      {/* 가이드 라인 */}
       <View style={styles.indicatorContainer}>
-        <Text style={styles.indicatorText}>0</Text>
-        <View style={styles.midLine} />
-        <Text style={styles.indicatorText}>100</Text>
+        <Text style={[styles.indicatorText, { color: currentTheme.textMuted }]}>0</Text>
+        {actualType === 'purification' && <View style={[styles.midLine, { backgroundColor: currentTheme.border }]} />}
+        <Text style={[styles.indicatorText, { color: currentTheme.textMuted }]}>{actualMax}</Text>
       </View>
     </View>
   );
@@ -91,7 +130,7 @@ export default function ProgressBar({ purification }: ProgressBarProps) {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   labelContainer: {
     flexDirection: 'row',
@@ -99,18 +138,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   labelText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
   track: {
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#1e293b', // 슬레이트 다크
+    height: 16,
+    borderRadius: 8,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1.5,
-    borderColor: '#334155',
   },
   pollutionFill: {
     position: 'absolute',
@@ -121,29 +158,22 @@ const styles = StyleSheet.create({
   },
   purificationFill: {
     height: '100%',
-    borderRadius: 9,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    // 빛나는 효과 (Web 전용 포함)
-    elevation: 3,
+    borderRadius: 8,
+    elevation: 2,
   },
   indicatorContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 4,
     paddingHorizontal: 2,
   },
   indicatorText: {
-    fontSize: 11,
-    color: '#64748b',
+    fontSize: 10,
     fontWeight: '500',
   },
   midLine: {
     width: 1.5,
     height: 6,
-    backgroundColor: '#475569',
   },
 });
